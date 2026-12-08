@@ -80,6 +80,13 @@
   --warning: #ffd166;
   --danger: #ff5c65;
 
+  /* GitHub contribution intensity palette (VEDANGSUI) */
+  --contrib-0: #202020; /* no contributions */
+  --contrib-1: #344b24; /* very low */
+  --contrib-2: #587d32; /* low */
+  --contrib-3: #83b943; /* medium */
+  --contrib-4: #b7ff5a; /* high */
+
   --font-display: "Press Start 2P", monospace;
   --font-body: "Space Grotesk", sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
