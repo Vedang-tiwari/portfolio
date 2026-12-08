@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import tsConfigPaths from "vite-tsconfig-paths";
+import githubContributionsHandler from "./api/github/contributions.js";
 import registerCvHandler from "./api/register-cv.js";
 
 function portfolioDataPlugin(): Plugin {
@@ -53,6 +54,29 @@ function portfolioDataPlugin(): Plugin {
         });
         return;
       }
+    } else if (req.url?.startsWith("/api/github/contributions") && req.method === "GET") {
+      (async () => {
+        try {
+          const customRes = {
+            setHeader: (k: string, v: string) => res.setHeader(k, v),
+            status: (code: number) => {
+              res.statusCode = code;
+              return {
+                json: (data: any) => {
+                  res.setHeader("Content-Type", "application/json");
+                  res.end(JSON.stringify(data));
+                },
+                end: () => res.end(),
+              };
+            },
+          };
+          await githubContributionsHandler(req, customRes);
+        } catch {
+          res.statusCode = 500;
+          res.end(JSON.stringify({ error: "Internal dev server error" }));
+        }
+      })();
+      return;
     } else if (req.url?.startsWith("/api/register-cv") && req.method === "POST") {
       let body = "";
       req.on("data", (chunk: any) => {
