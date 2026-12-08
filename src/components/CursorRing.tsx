@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Replaces the OS arrow with a small red circle that grows slightly while
- * the mouse is pressed. Only enabled for fine pointers (mouse/trackpad) so
- * touch devices keep native behaviour.
+ * CartoonUI fine-pointer pixel reticle cursor.
+ * Replaces the OS arrow with an acid-lime pixel square that expands slightly
+ * when pressed. Automatically disabled for touch devices and reduced-motion.
  */
 export function CursorRing() {
   const dotRef = useRef<HTMLDivElement>(null);
@@ -13,6 +13,8 @@ export function CursorRing() {
 
   useEffect(() => {
     if (!window.matchMedia("(pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     setEnabled(true);
     document.documentElement.classList.add("cursor-ring-active");
 
@@ -48,16 +50,18 @@ export function CursorRing() {
       style={{ opacity: visible ? 1 : 0 }}
     >
       <div
-        className="rounded-full bg-flame-red"
+        className="flex items-center justify-center border-2 border-[#b7ff5a] bg-[#080808]/30"
         style={{
           width: 16,
           height: 16,
           marginLeft: -8,
           marginTop: -8,
           transform: down ? "scale(1.35)" : "scale(1)",
-          transition: "transform 110ms ease-out",
+          transition: "transform 110ms steps(3, end)",
         }}
-      />
+      >
+        <span className="h-1 w-1 bg-[#b7ff5a]" />
+      </div>
     </div>
   );
 }
