@@ -64,6 +64,34 @@
   ],
   "certificates": [
     {
+      "title": "MCP Model Context Protocol",
+      "meta": "Free Academy.ai",
+      "description": "The Model Context Protocol is a framework that standardizes how AI applications connect to external data sources, tools, and services—enabling AI models like Claude to securely access and interact with real-world information and systems.",
+      "url": "https://freeacademy.ai/verify/FA-2026-MMCP-QGK0D0?utm_source=copy_link&utm_medium=share&utm_campaign=certificate_share",
+      "id": "mv6hhw3l-ud9b9"
+    },
+    {
+      "title": "AI Foundations",
+      "meta": "OpenAI",
+      "description": "Fundamental Artificial Intelligence competencies and practical prompt engineering techniques for real-world applications.",
+      "url": "https://academy.openai.com/public/certificate/rui4tuks8u",
+      "id": "mu9io0oc-u4qli"
+    },
+    {
+      "title": "Python(basics)",
+      "meta": "HackerRank",
+      "description": "Validates fundamental Python programming concepts, idiomatic code writing, and the ability to solve practical logic problems using native language constructs and standard data structures.\n\nKey Competencies Demonstrated\n· Data Structures & Collections: Working with lists, dictionaries, sets, tuples, and nested collection operations.\n· Control Flow & Logic: Implementing conditional branching (if-else), for/while loops, iterators, and loop controls (break/continue).\n· Pythonic Paradigms: Writing clean code using list comprehensions, string manipulation, lambda functions, and modular design.",
+      "url": "https://www.hackerrank.com/certificates/3097d50d6563",
+      "id": "mu6f4uk2-knsj5"
+    },
+    {
+      "title": "Problem Solving",
+      "meta": "HackerRank",
+      "description": "Validates core algorithmic thinking, fundamental data structures, and the ability to convert logical problems into clean, efficient code.\n\nKey Competencies Demonstrated\n\nData Structures: Arrays, Matrix Traversal, String Manipulation, and Hash Maps.\n\nCore Algorithms: Linear & Binary Search, Basic Sorting (Insertion/Counting Sort), and Two-Pointer logic.\n\nProblem-Solving & Logic: Edge-case handling, mathematical reasoning (modulo, prime checks, min/max evaluation), and basic Greedy techniques.\n\nCode Efficiency: Optimizing time and space complexity to handle large inputs within constraints.",
+      "url": "https://www.hackerrank.com/certificates/c57269b3598a",
+      "id": "mu6ewyeg-migwo"
+    },
+    {
       "title": "Foundations of Prompt Engineering",
       "meta": "Amazon",
       "description": "Foundations of Prompt Engineering covers the core principles, practices, and techniques required to structure input text to guide generative AI models effectively. In this course I learnt about Prompt Anatomy, Zero shot, Few shot prompting techinques, and some advanced and reasoning patterns which are Chain-of-Thought(CoT) and advanced Frameworks techniques like Tree of Thoughts, ReAct (Reasoning + Acting), and Retrieval-Augmented Generation (RAG)., Parameter Tuning and the last but not the least Safety and Security",
@@ -73,27 +101,6 @@
         "size": 295703
       },
       "id": "mu1f8msi-cd6nd"
-    },
-    {
-      "id": "c1",
-      "title": "Deep Learning Specialization",
-      "meta": "DeepLearning.AI",
-      "description": "Five-course sequence covering CNNs, sequence models and tuning.",
-      "url": "https://coursera.org/"
-    },
-    {
-      "id": "c2",
-      "title": "Machine Learning Engineering for Production",
-      "meta": "DeepLearning.AI",
-      "description": "MLOps lifecycle, data-centric AI, deployment and monitoring.",
-      "url": "https://coursera.org/"
-    },
-    {
-      "id": "c3",
-      "title": "Cloud Practitioner",
-      "meta": "AWS",
-      "description": "Core cloud services, pricing models and shared-responsibility security.",
-      "url": "https://aws.amazon.com/"
     }
   ],
   "notes": [
