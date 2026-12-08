@@ -11,18 +11,11 @@ const LABELS: Record<Kind, string> = { resume: "Resume", cv: "CV" };
 /**
  * Download button for the owner's resume / CV.
  *
- * Visitors must be registered before the real download link appears; until
- * then the button routes them to the registration form on /resume.
- * Uses the owner-uploaded file when present, otherwise the static
- * placeholder in /public/cv.
+ * Visitors must complete 6-digit OTP registration before the download link
+ * unlocks; until then, routes them to /resume. Uses the owner-uploaded file
+ * when present, otherwise the static fallback in /public/cv.
  */
-export function DownloadButton({
-  kind,
-  size = "md",
-}: {
-  kind: Kind;
-  size?: "sm" | "md";
-}) {
+export function DownloadButton({ kind, size = "md" }: { kind: Kind; size?: "sm" | "md" }) {
   const { content } = useOwner();
   const { registration } = useRegistration();
 
@@ -32,15 +25,18 @@ export function DownloadButton({
 
   const base =
     size === "sm"
-      ? "inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-sm font-medium transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      : "inline-flex items-center gap-2 rounded-sm border px-5 py-3 text-[15px] font-semibold transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-  const solid = "border-foreground bg-foreground text-background shadow-block-sm";
-  const outline = "border-foreground bg-flame-soft text-foreground hover:bg-foreground hover:text-background";
+      ? "inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b7ff5a]"
+      : "inline-flex items-center gap-2 border-2 px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.14em] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b7ff5a]";
+
+  const unlockedStyle =
+    "border-[#b7ff5a] bg-[#b7ff5a] text-[#080808] shadow-[3px_3px_0_0_#000000] hover:bg-[#c5ff69]";
+  const lockedStyle =
+    "border-[#b7ff5a] bg-[#101010] text-[#b7ff5a] shadow-[3px_3px_0_0_#7418e8] hover:bg-[#b7ff5a] hover:text-[#080808]";
   const icon = size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4";
 
   if (!registration) {
     return (
-      <Link to="/resume" className={`${base} ${outline}`}>
+      <Link to="/resume" className={`${base} ${lockedStyle}`}>
         <Lock className={icon} aria-hidden="true" />
         Register to Unlock {LABELS[kind]}
       </Link>
@@ -66,11 +62,10 @@ export function DownloadButton({
       href={href}
       download={fileName}
       onClick={handleDownloadClick}
-      className={`${base} ${solid}`}
+      className={`${base} ${unlockedStyle}`}
     >
       <Download className={icon} aria-hidden="true" />
       Download {LABELS[kind]}
     </a>
   );
 }
-
