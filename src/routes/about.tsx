@@ -3,6 +3,7 @@ import { AboutStats } from "@/components/AboutStats";
 import { AboutText } from "@/components/AboutText";
 import { ConnectWithMe } from "@/components/ConnectWithMe";
 import { CvButton } from "@/components/CvButton";
+import { GitHubActivity } from "@/components/GitHubActivity";
 import { SectionIndex } from "@/components/PixelPrimitives";
 import { PROFILE } from "@/lib/portfolio";
 
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/about")({
 
 function About() {
   return (
-    <section className="mx-auto max-w-[920px] px-5 py-16 sm:px-8">
+    <section className="mx-auto max-w-[1040px] px-5 py-16 sm:px-8">
       <SectionIndex index="00" label="PROFILE DOSSIER" />
       <h1 className="mt-5 font-display text-[1.35rem] uppercase text-[#f4f4f0] sm:text-3xl lg:text-4xl">
         About me
@@ -68,6 +69,9 @@ function About() {
           </div>
         ))}
       </dl>
+
+      {/* Live GitHub contribution graph (24h cached + SWR) */}
+      <GitHubActivity variant="full" className="mt-12" />
 
       <div className="mt-10 flex flex-wrap items-center gap-3">
         <CvButton />
