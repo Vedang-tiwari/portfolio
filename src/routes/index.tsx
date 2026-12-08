@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { AboutStats } from "@/components/AboutStats";
 import { AboutText } from "@/components/AboutText";
-import { CvButton } from "@/components/CvButton";
+import { CollectionItemsGrid } from "@/components/CollectionSection";
 import { ConnectWithMe } from "@/components/ConnectWithMe";
+import { CvButton } from "@/components/CvButton";
+import { GridPrinciplesBand, HeroPixelVisual, SectionIndex } from "@/components/PixelPrimitives";
 import { SectionSidebar } from "@/components/SectionSidebar";
 import { PROFILE, SECTIONS, SECTION_ORDER, type SectionKey } from "@/lib/portfolio";
 import { useCollection } from "@/lib/use-collection";
@@ -28,62 +30,51 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
+const SECTION_NUMBERS: Record<SectionKey, string> = {
+  projects: "01",
+  skills: "02",
+  achievements: "03",
+  certificates: "04",
+  notes: "05",
+  blog: "06",
+};
+
 function HomeSection({ sectionKey }: { sectionKey: SectionKey }) {
   const s = SECTIONS[sectionKey];
   const { items } = useCollection(sectionKey);
   const topItems = items.slice(0, 3);
+  const sectionCode = SECTION_NUMBERS[sectionKey];
 
   return (
-    <section id={sectionKey} className="border-t border-border scroll-mt-24">
-      <div className="mx-auto max-w-6xl px-5 py-16">
+    <section id={sectionKey} className="scroll-mt-20 border-t border-[#3b3b3b]">
+      <div className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-xl">
-            <h2 className="text-3xl font-bold sm:text-4xl">{s.title}</h2>
-            <p className="mt-3 text-muted-foreground">{s.blurb}</p>
+          <div className="min-w-0 max-w-2xl">
+            <SectionIndex
+              index={sectionCode}
+              label={s.label.toUpperCase()}
+              tone={sectionKey === "certificates" ? "purple" : "lime"}
+            />
+            <h2 className="mt-4 break-words font-display text-[1.15rem] uppercase leading-snug text-[#f4f4f0] sm:text-3xl">
+              {s.title}
+            </h2>
+            <p className="mt-3 text-[#aaa99f]">{s.blurb}</p>
           </div>
           <Link
             to={s.path}
-            className="inline-flex items-center gap-1.5 rounded-sm border border-foreground px-4 py-2.5 text-sm font-medium transition-colors hover:bg-foreground hover:text-background"
+            className="inline-flex items-center gap-1.5 border border-[#b7ff5a] bg-[#080808] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#b7ff5a] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#b7ff5a] hover:text-[#080808] hover:shadow-[3px_3px_0_0_#7418e8]"
           >
             Open {s.label} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
-        <div className="mt-6 rule-flame w-16" />
+        <div className="rule-pixel mt-6 w-20" />
 
-        {topItems.length === 0 ? (
-          <p className="mt-8 text-muted-foreground">
-            Nothing published here yet — check back soon.
-          </p>
-        ) : (
-          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {topItems.map((item) => (
-              <li
-                key={item.id}
-                className="group flex flex-col border border-border bg-card p-5 transition-colors hover:border-foreground"
-              >
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-flame-red">
-                  {item.meta}
-                </p>
-                <h3 className="mt-2 text-lg font-bold leading-snug">{item.title}</h3>
-                <p className="mt-2 flex-1 text-sm text-muted-foreground whitespace-pre-line">
-                  {item.description}
-                </p>
-                {item.url && (
-                  <div className="mt-4">
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="inline-flex items-center gap-1 text-sm font-medium underline decoration-flame-orange decoration-2 underline-offset-4"
-                    >
-                      Open <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+        <CollectionItemsGrid
+          section={sectionKey}
+          items={topItems}
+          headingLevel="h3"
+          showEmptyActionPlaceholder={false}
+        />
       </div>
     </section>
   );
@@ -92,39 +83,74 @@ function HomeSection({ sectionKey }: { sectionKey: SectionKey }) {
 function Home() {
   return (
     <>
-      <section className="border-b border-border bg-flame-soft">
-        <div className="mx-auto max-w-6xl px-5 pb-20 pt-20 sm:pt-28">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-flame-red">
-            {PROFILE.degree}
-          </p>
-          <h1 className="mt-6 max-w-3xl text-5xl font-bold leading-[0.95] sm:text-7xl">
-            {PROFILE.headline}
-          </h1>
-          <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-            I'm {PROFILE.name} — {PROFILE.role} working across machine learning, data science
-            and forward-deployed engineering.
-          </p>
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <CvButton />
+      {/* Hero / Identity Billboard */}
+      <section className="relative border-b border-[#3b3b3b]">
+        <div className="mx-auto grid max-w-[1240px] gap-10 px-5 pb-16 pt-14 sm:px-8 sm:pb-20 sm:pt-20 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-2 border border-[#3b3b3b] bg-[#171717] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#b7ff5a]">
+              <span className="h-2 w-2 bg-[#b7ff5a]" aria-hidden="true" />
+              {PROFILE.degree}
+            </div>
+
+            <h1 className="mt-6 break-words font-display text-[1.35rem] uppercase leading-[1.32] text-[#f4f4f0] sm:text-4xl lg:text-[2.75rem]">
+              {PROFILE.headline}
+            </h1>
+
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-[#aaa99f] sm:text-lg">
+              I&apos;m <strong className="font-semibold text-[#f4f4f0]">{PROFILE.name}</strong> —{" "}
+              {PROFILE.role} working across machine learning, data science and forward-deployed
+              engineering.
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a
+                href="#projects"
+                className="inline-flex items-center gap-2 border-2 border-[#b7ff5a] bg-[#b7ff5a] px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#080808] shadow-[4px_4px_0_0_#7418e8] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
+              >
+                Explore builds <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <CvButton />
+              <Link
+                to="/about"
+                className="inline-flex items-center gap-1.5 border border-[#3b3b3b] bg-[#171717] px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#f4f4f0] transition-colors hover:border-[#b7ff5a] hover:text-[#b7ff5a]"
+              >
+                About <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="rule-pixel mt-9 max-w-md" />
+
+            <ul
+              className="mt-6 flex flex-wrap gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#aaa99f]"
+              aria-label="Focus areas"
+            >
+              {["AI / ML", "DATA SCIENCE", "NEURAL NETS", "FORWARD-DEPLOYED"].map((tag) => (
+                <li key={tag} className="border border-[#3b3b3b] bg-[#080808] px-2.5 py-1">
+                  {tag}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="mt-10 rule-flame max-w-md" />
+          <HeroPixelVisual />
         </div>
       </section>
 
       <SectionSidebar />
 
-      {/* Sections are rendered in a fixed order: About → … → Resume.
-          The sidebar mirrors this same order for scroll highlighting. */}
-      <section id="about" className="mx-auto max-w-6xl px-5 py-16 scroll-mt-24">
-        <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr]">
+      {/* About & Live Telemetry */}
+      <section id="about" className="mx-auto max-w-[1240px] scroll-mt-20 px-5 py-16 sm:px-8">
+        <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-start">
           <div>
-            <h2 className="text-3xl font-bold sm:text-4xl">About me</h2>
-            <div className="mt-5 rule-flame w-16" />
-            <AboutText className="mt-4 text-muted-foreground" />
+            <SectionIndex index="00" label="ENGINEERING PHILOSOPHY" />
+            <h2 className="mt-4 font-display text-[1.25rem] uppercase text-[#f4f4f0] sm:text-3xl">
+              About me
+            </h2>
+            <div className="rule-pixel mt-5 w-20" />
+            <AboutText className="mt-5 text-[#aaa99f]" />
             <Link
               to="/about"
-              className="mt-5 inline-flex items-center gap-1 font-medium underline decoration-flame-orange decoration-2 underline-offset-4"
+              className="mt-6 inline-flex items-center gap-1.5 border border-[#3b3b3b] bg-[#171717] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#b7ff5a] transition-colors hover:border-[#b7ff5a] hover:bg-[#b7ff5a] hover:text-[#080808]"
             >
               Read more <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -134,25 +160,39 @@ function Home() {
       </section>
 
       {SECTION_ORDER.map((key) => (
-        <HomeSection key={key} sectionKey={key} />
+        <div key={key}>
+          <HomeSection sectionKey={key} />
+          {key === "skills" && <GridPrinciplesBand />}
+        </div>
       ))}
 
-      <section className="border-t border-border scroll-mt-24">
-        <div className="mx-auto max-w-6xl px-5 py-16">
-          <h2 className="text-3xl font-bold sm:text-4xl">CV</h2>
-          <p className="mt-3 max-w-xl text-muted-foreground">
-            Register once to download the CV. Details stay in your browser.
-          </p>
-          <div className="mt-6 rule-flame w-16" />
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <CvButton />
+      {/* Electric-purple CV Unlock Clearance Callout */}
+      <section className="relative scroll-mt-20">
+        <div className="pixel-checker-purple" aria-hidden="true" />
+        <div className="bg-[#7418e8] text-[#f4f4f0]">
+          <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-6 px-5 py-14 sm:px-8">
+            <div className="max-w-xl">
+              <span className="inline-block border border-[#b7ff5a] bg-[#080808] px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-[#b7ff5a]">
+                ACCESS GATE // RESUME &amp; CV
+              </span>
+              <h2 className="mt-4 font-display text-2xl uppercase text-[#f4f4f0] sm:text-3xl">
+                CV
+              </h2>
+              <p className="mt-3 text-base text-[#f4f4f0]/90">
+                Verify your email once with a 6-digit verification code to unlock the full resume
+                and download the CV.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <CvButton />
+            </div>
           </div>
         </div>
+        <div className="pixel-checker-purple rotate-180" aria-hidden="true" />
       </section>
 
-
-      <section className="border-t border-border">
-        <div className="mx-auto max-w-6xl px-5 py-16">
+      <section id="contact" className="scroll-mt-20 border-t border-[#3b3b3b]">
+        <div className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8">
           {/* Owner-managed social links; view-only for visitors */}
           <ConnectWithMe />
         </div>
@@ -160,4 +200,3 @@ function Home() {
     </>
   );
 }
-
