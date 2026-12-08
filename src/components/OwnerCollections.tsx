@@ -1,86 +1,140 @@
-import { Plus, Trash2, X, FileUp } from "lucide-react";
-import { useState, useRef } from "react";
-import { SECTION_ORDER, SECTIONS, type SectionKey } from "@/lib/portfolio";
-import { useCollection } from "@/lib/use-collection";
+import { FileUp, Pencil, Plus, Trash2, X } from "lucide-react";
+import { useRef, useState } from "react";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { fileToStored, formatBytes } from "@/lib/owner";
-
+import { SECTION_ORDER, SECTIONS, type PortfolioItem, type SectionKey } from "@/lib/portfolio";
+import { useCollection } from "@/lib/use-collection";
 
 /**
- * Owner-only content manager. Hosts the Add / Delete / Restore defaults
+ * Owner-only content manager. Hosts the Add / Edit / Delete / Restore defaults
  * controls for every section (Projects, Skills, Achievements, Certificates,
  * Notes, Blog). Visitor pages are strictly read-only.
  */
-export function OwnerCollections() {
+export function OwnerCollections({
+  activeSection = "all",
+}: {
+  activeSection?: SectionKey | "all";
+}) {
+  const sectionsToShow = activeSection === "all" ? SECTION_ORDER : [activeSection];
+
   return (
-    <>
-      <h2 className="mt-12 text-2xl font-bold">Sections</h2>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Add, delete and restore entries for every section shown to visitors.
-      </p>
+    <div>
+      <div className="border-b border-[#3b3b3b] pb-4">
+        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#b7ff5a]">
+          CONTENT CRUD // PUBLIC COLLECTIONS
+        </p>
+        <h2 className="mt-2 font-display text-lg uppercase text-[#f4f4f0] sm:text-xl">
+          {activeSection === "all" ? "All Sections" : SECTIONS[activeSection].title}
+        </h2>
+        <p className="mt-2 text-sm text-[#aaa99f]">
+          Add, edit, delete, and restore entries synced to public portfolio pages.
+        </p>
+      </div>
       <div className="mt-6 grid gap-6">
-        {SECTION_ORDER.map((key) => (
+        {sectionsToShow.map((key) => (
           <SectionManager key={key} section={key} />
         ))}
       </div>
-    </>
+    </div>
   );
 }
 
 function SectionManager({ section }: { section: SectionKey }) {
   const meta = SECTIONS[section];
-  const { items, addItem, removeItem, reset } = useCollection(section);
+  const { items, addItem, updateItem, removeItem, reset } = useCollection(section);
   const [formOpen, setFormOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [itemMeta, setItemMeta] = useState("");
   const [description, setDescription] = useState("");
   const [url, setUrl] = useState("");
-  const [attachment, setAttachment] = useState<{name: string; dataUrl: string; size: number} | null>(null);
+  const [attachment, setAttachment] = useState<{
+    name: string;
+    dataUrl: string;
+    size: number;
+  } | null>(null);
+  const [formError, setFormError] = useState("");
+  const [statusMsg, setStatusMsg] = useState("");
+  const [busy, setBusy] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   /** item id to delete, "reset" for restore-defaults, null when idle */
   const [pending, setPending] = useState<string | null>(null);
 
-
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!title.trim()) return;
-    addItem({
-      title: title.trim(),
-      meta: itemMeta.trim() || meta.metaLabel,
-      description: description.trim(),
-      ...(url.trim() ? { url: url.trim() } : {}),
-      ...(attachment ? { attachment } : {}),
-    });
+  function resetForm() {
+    setEditingId(null);
     setTitle("");
     setItemMeta("");
     setDescription("");
     setUrl("");
     setAttachment(null);
+    setFormError("");
     setFormOpen(false);
   }
 
+  function startEdit(item: PortfolioItem) {
+    setEditingId(item.id);
+    setTitle(item.title);
+    setItemMeta(item.meta);
+    setDescription(item.description);
+    setUrl(item.url ?? "");
+    setAttachment(item.attachment ?? null);
+    setFormError("");
+    setStatusMsg("");
+    setFormOpen(true);
+  }
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!title.trim() || busy) return;
+
+    const payload: Omit<PortfolioItem, "id"> = {
+      title: title.trim(),
+      meta: itemMeta.trim() || meta.metaLabel,
+      description: description.trim(),
+      ...(url.trim() ? { url: url.trim() } : {}),
+      ...(attachment ? { attachment } : {}),
+    };
+
+    if (editingId) {
+      updateItem(editingId, payload);
+      setStatusMsg(`Updated “${payload.title}”.`);
+    } else {
+      addItem(payload);
+      setStatusMsg(`Added “${payload.title}”.`);
+    }
+    resetForm();
+  }
+
   return (
-    <div className="border border-foreground bg-card p-5 shadow-block-sm">
+    <div className="border border-[#3b3b3b] bg-[#171717] p-5 shadow-[4px_4px_0_0_#000000]">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h3 className="text-lg font-bold">{meta.title}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <h3 className="font-sans text-lg font-bold text-[#f4f4f0]">{meta.title}</h3>
+          <p className="mt-1 font-mono text-xs text-[#aaa99f]">
             {items.length} {items.length === 1 ? "entry" : "entries"}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            disabled={busy}
             onClick={() => setPending("reset")}
-            className="rounded-sm border border-border px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            className="min-h-[38px] border border-[#3b3b3b] bg-[#080808] px-3 py-1.5 font-mono text-xs uppercase tracking-[0.1em] text-[#aaa99f] transition-colors hover:border-[#f4f4f0] hover:text-[#f4f4f0] disabled:opacity-50"
           >
-            Restore defaults
+            {busy ? "Restoring..." : "Restore defaults"}
           </button>
           <button
             type="button"
-            onClick={() => setFormOpen((v) => !v)}
+            onClick={() => {
+              if (formOpen) {
+                resetForm();
+              } else {
+                setEditingId(null);
+                setFormOpen(true);
+              }
+            }}
             aria-expanded={formOpen}
-            className="inline-flex items-center gap-1.5 rounded-sm border border-foreground bg-foreground px-3.5 py-2 text-sm font-medium text-background transition-transform hover:-translate-y-0.5"
+            className="inline-flex min-h-[38px] items-center gap-1.5 border border-[#b7ff5a] bg-[#b7ff5a] px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#080808] transition-transform hover:-translate-y-0.5"
           >
             {formOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -93,67 +147,82 @@ function SectionManager({ section }: { section: SectionKey }) {
       </div>
 
       {formOpen && (
-        <form onSubmit={submit} className="mt-5 grid gap-4 sm:grid-cols-2">
+        <form
+          onSubmit={submit}
+          className="mt-5 grid gap-4 border border-[#b7ff5a]/60 bg-[#080808] p-4 sm:grid-cols-2"
+        >
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#b7ff5a] sm:col-span-2">
+            {editingId ? `Editing ${meta.itemNoun}` : `New ${meta.itemNoun}`}
+          </p>
           <label className="text-sm">
-            <span className="font-medium">Title</span>
+            <span className="font-mono text-xs uppercase tracking-[0.1em] text-[#f4f4f0]">
+              Title
+            </span>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
               maxLength={120}
-              className="mt-1.5 w-full rounded-sm border border-input bg-background px-3 py-2 outline-none focus-visible:border-flame-orange"
+              className="mt-1.5 w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm text-[#f4f4f0] focus-visible:border-[#b7ff5a]"
             />
           </label>
           <label className="text-sm">
-            <span className="font-medium">{meta.metaLabel}</span>
+            <span className="font-mono text-xs uppercase tracking-[0.1em] text-[#f4f4f0]">
+              {meta.metaLabel}
+            </span>
             <input
               value={itemMeta}
               onChange={(e) => setItemMeta(e.target.value)}
               maxLength={120}
-              className="mt-1.5 w-full rounded-sm border border-input bg-background px-3 py-2 outline-none focus-visible:border-flame-orange"
+              className="mt-1.5 w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm text-[#f4f4f0] focus-visible:border-[#b7ff5a]"
             />
           </label>
           <label className="text-sm sm:col-span-2">
-            <span className="font-medium">Description</span>
+            <span className="font-mono text-xs uppercase tracking-[0.1em] text-[#f4f4f0]">
+              Description
+            </span>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
               maxLength={600}
-              className="mt-1.5 w-full rounded-sm border border-input bg-background px-3 py-2 outline-none focus-visible:border-flame-orange"
+              className="mt-1.5 w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm text-[#f4f4f0] focus-visible:border-[#b7ff5a]"
             />
           </label>
           {section === "certificates" ? (
-            <div className="sm:col-span-2 border border-border p-3 space-y-3">
-              <span className="text-sm font-medium">Link or Attachment (Optional)</span>
+            <div className="space-y-3 border border-[#3b3b3b] bg-[#101010] p-3 sm:col-span-2">
+              <span className="font-mono text-xs uppercase tracking-[0.1em] text-[#f4f4f0]">
+                Link or Attachment (Optional)
+              </span>
               {attachment ? (
-                <div className="flex items-center justify-between border border-border bg-muted/50 px-3 py-2">
-                  <span className="text-sm min-w-0 flex-1 truncate">
-                    <span className="font-mono">{attachment.name}</span> ({formatBytes(attachment.size)})
+                <div className="flex items-center justify-between border border-[#3b3b3b] bg-[#171717] px-3 py-2">
+                  <span className="min-w-0 flex-1 truncate text-sm text-[#f4f4f0]">
+                    <span className="font-mono text-[#b7ff5a]">{attachment.name}</span> (
+                    {formatBytes(attachment.size)})
                   </span>
                   <button
                     type="button"
                     onClick={() => setAttachment(null)}
-                    className="ml-2 text-destructive hover:underline text-sm"
+                    className="ml-2 font-mono text-xs uppercase text-[#ff5c65] hover:underline"
                   >
                     Remove
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <input
                     value={url}
                     onChange={(e) => setUrl(e.target.value)}
                     type="url"
                     placeholder="https://"
                     maxLength={300}
-                    className="flex-1 rounded-sm border border-input bg-background px-3 py-2 outline-none focus-visible:border-flame-orange text-sm"
+                    className="min-w-[200px] flex-1 border border-[#3b3b3b] bg-[#080808] px-3 py-2 text-sm text-[#f4f4f0] placeholder:text-[#77766f] focus-visible:border-[#b7ff5a]"
                   />
-                  <span className="text-xs text-muted-foreground font-medium uppercase">Or</span>
+                  <span className="font-mono text-xs font-medium uppercase text-[#77766f]">Or</span>
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 rounded-sm border border-foreground bg-foreground px-3 py-2 text-sm font-medium text-background transition-transform hover:-translate-y-0.5 whitespace-nowrap"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap border border-[#7418e8] bg-[#7418e8] px-3 py-2 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-[#f4f4f0] transition-transform hover:-translate-y-0.5"
                   >
                     <FileUp className="h-4 w-4" aria-hidden="true" />
                     Attach File
@@ -168,15 +237,22 @@ function SectionManager({ section }: { section: SectionKey }) {
                       e.target.value = "";
                       if (!picked) return;
                       if (picked.size > 2 * 1024 * 1024) {
-                        alert(`File is too large (${formatBytes(picked.size)}). Max is 2MB.`);
+                        setFormError(
+                          `File is too large (${formatBytes(picked.size)}). Max is 2 MB.`,
+                        );
                         return;
                       }
                       try {
                         const stored = await fileToStored(picked);
-                        setAttachment({ name: stored.name, dataUrl: stored.dataUrl, size: stored.size });
+                        setAttachment({
+                          name: stored.name,
+                          dataUrl: stored.dataUrl,
+                          size: stored.size,
+                        });
                         setUrl("");
-                      } catch (err) {
-                        alert("Upload failed.");
+                        setFormError("");
+                      } catch {
+                        setFormError("Upload failed.");
                       }
                     }}
                   />
@@ -185,52 +261,80 @@ function SectionManager({ section }: { section: SectionKey }) {
             </div>
           ) : (
             <label className="text-sm sm:col-span-2">
-              <span className="font-medium">Link (optional)</span>
+              <span className="font-mono text-xs uppercase tracking-[0.1em] text-[#f4f4f0]">
+                Link (optional)
+              </span>
               <input
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 type="url"
                 placeholder="https://"
                 maxLength={300}
-                className="mt-1.5 w-full rounded-sm border border-input bg-background px-3 py-2 outline-none focus-visible:border-flame-orange"
+                className="mt-1.5 w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm text-[#f4f4f0] placeholder:text-[#77766f] focus-visible:border-[#b7ff5a]"
               />
             </label>
+          )}
+          {formError && (
+            <p role="alert" className="font-mono text-xs text-[#ff5c65] sm:col-span-2">
+              {formError}
+            </p>
           )}
           <div className="sm:col-span-2">
             <button
               type="submit"
-              className="rounded-sm bg-flame-orange px-4 py-2 text-sm font-medium text-accent-foreground transition-transform hover:-translate-y-0.5"
+              className="min-h-[40px] border border-[#b7ff5a] bg-[#b7ff5a] px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#080808] transition-transform hover:-translate-y-0.5"
             >
-              Save {meta.itemNoun}
+              {editingId ? `Update ${meta.itemNoun}` : `Save ${meta.itemNoun}`}
             </button>
           </div>
         </form>
       )}
 
       {items.length === 0 ? (
-        <p className="mt-5 text-sm text-muted-foreground">
-          Nothing here yet. Use “Add {meta.itemNoun}” to create the first entry.
+        <p className="mt-5 border border-[#3b3b3b] bg-[#080808] p-4 text-sm text-[#aaa99f]">
+          Nothing here yet. Use &ldquo;Add {meta.itemNoun}&rdquo; to create the first entry.
         </p>
       ) : (
         <ul className="mt-5 grid gap-2">
           {items.map((item) => (
             <li
               key={item.id}
-              className="flex items-center justify-between gap-3 border border-border px-4 py-2.5"
+              className="flex flex-wrap items-center justify-between gap-3 border border-[#3b3b3b] bg-[#101010] px-4 py-3"
             >
-              <span className="min-w-0 text-sm">
-                <span className="font-medium">{item.title}</span>{" "}
-                <span className="font-mono text-xs text-muted-foreground">{item.meta}</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setPending(item.id)}
-                aria-label={`Delete ${item.title}`}
-                className="inline-flex items-center gap-1 rounded-sm border border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:border-destructive hover:text-destructive"
-              >
-                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Delete
-              </button>
+              <div className="min-w-0 flex-1">
+                <span className="font-sans text-sm font-semibold text-[#f4f4f0]">{item.title}</span>{" "}
+                <span className="font-mono text-xs text-[#b7ff5a]">{item.meta}</span>
+                {item.attachment && (
+                  <span className="ml-2 border border-[#7418e8] bg-[#7418e8]/20 px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#b685ff]">
+                    FILE
+                  </span>
+                )}
+                {!item.attachment && item.url && (
+                  <span className="ml-2 border border-[#3b3b3b] bg-[#080808] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#aaa99f]">
+                    LINK
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => startEdit(item)}
+                  aria-label={`Edit ${item.title}`}
+                  className="inline-flex min-h-[34px] items-center gap-1 border border-[#3b3b3b] bg-[#171717] px-2.5 py-1 font-mono text-xs text-[#aaa99f] transition-colors hover:border-[#b7ff5a] hover:text-[#b7ff5a]"
+                >
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPending(item.id)}
+                  aria-label={`Delete ${item.title}`}
+                  className="inline-flex min-h-[34px] items-center gap-1 border border-[#3b3b3b] bg-[#171717] px-2.5 py-1 font-mono text-xs text-[#aaa99f] transition-colors hover:border-[#ff5c65] hover:text-[#ff5c65]"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Delete
+                </button>
+              </div>
             </li>
           ))}
         </ul>
@@ -249,13 +353,29 @@ function SectionManager({ section }: { section: SectionKey }) {
             : "This entry will disappear from the visitor view."
         }
         onCancel={() => setPending(null)}
-        onConfirm={() => {
-          if (pending === "reset") reset();
-          else if (pending) removeItem(pending);
+        onConfirm={async () => {
+          const target = pending;
           setPending(null);
+          if (target === "reset") {
+            setBusy(true);
+            try {
+              await reset();
+              setStatusMsg(`Restored defaults for ${meta.title}.`);
+            } finally {
+              setBusy(false);
+            }
+          } else if (target) {
+            const removed = items.find((i) => i.id === target)?.title;
+            removeItem(target);
+            setStatusMsg(removed ? `Deleted “${removed}”.` : "Entry removed.");
+          }
         }}
       />
+      {statusMsg && (
+        <p role="status" className="mt-4 font-mono text-xs text-[#b7ff5a]">
+          {statusMsg}
+        </p>
+      )}
     </div>
-
   );
 }
