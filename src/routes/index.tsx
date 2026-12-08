@@ -5,6 +5,7 @@ import { AboutText } from "@/components/AboutText";
 import { CollectionItemsGrid } from "@/components/CollectionSection";
 import { ConnectWithMe } from "@/components/ConnectWithMe";
 import { CvButton } from "@/components/CvButton";
+import { GitHubActivity } from "@/components/GitHubActivity";
 import { GridPrinciplesBand, HeroPixelVisual, SectionIndex } from "@/components/PixelPrimitives";
 import { SectionSidebar } from "@/components/SectionSidebar";
 import { PROFILE, SECTIONS, SECTION_ORDER, type SectionKey } from "@/lib/portfolio";
@@ -157,6 +158,7 @@ function Home() {
           </div>
           <AboutStats />
         </div>
+        <GitHubActivity variant="compact" className="mt-10" />
       </section>
 
       {SECTION_ORDER.map((key) => (
