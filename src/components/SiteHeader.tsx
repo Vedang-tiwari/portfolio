@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PROFILE, SECTIONS, SECTION_ORDER } from "@/lib/portfolio";
 import { CvButton } from "./CvButton";
 
@@ -12,64 +12,90 @@ const NAV = [
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
-        <Link to="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
-          <span className="flex h-6 w-6 flex-col overflow-hidden rounded-[2px]">
-            <span className="h-1/4 w-full bg-flame-yellow" />
-            <span className="h-1/4 w-full bg-flame-amber" />
-            <span className="h-1/4 w-full bg-flame-orange" />
-            <span className="h-1/4 w-full bg-flame-red" />
+    <header className="sticky top-0 z-40 border-b border-[#3b3b3b] bg-[#101010]/95 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-4 px-5 sm:px-8">
+        <Link
+          to="/"
+          className="group flex shrink-0 items-center gap-2.5"
+          onClick={() => setOpen(false)}
+        >
+          {/* 2x2 cyber-brutalist pixel brand mark */}
+          <span
+            className="grid h-6 w-6 grid-cols-2 grid-rows-2 border border-[#f4f4f0]"
+            aria-hidden="true"
+          >
+            <span className="bg-[#b7ff5a]" />
+            <span className="bg-[#7418e8]" />
+            <span className="bg-[#202020]" />
+            <span className="bg-[#f4f4f0]" />
           </span>
-          <span className="font-display text-[15px] font-bold tracking-tight">
+          <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#f4f4f0] transition-colors group-hover:text-[#b7ff5a] sm:text-sm">
             {PROFILE.siteName}
           </span>
         </Link>
 
-        <nav className="ml-auto hidden items-center gap-1 lg:flex">
+        <nav aria-label="Primary" className="ml-auto hidden items-center gap-0.5 min-[1200px]:flex">
           {NAV.map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className="rounded-sm px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              activeProps={{ className: "text-foreground font-medium" }}
+              className="whitespace-nowrap border-b-2 border-transparent px-2.5 py-2 font-mono text-xs uppercase tracking-[0.1em] text-[#aaa99f] transition-colors hover:bg-[#171717] hover:text-[#f4f4f0]"
+              activeProps={{
+                className: "!border-[#b7ff5a] bg-[#171717] font-semibold !text-[#b7ff5a]",
+              }}
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <div className="hidden sm:block">
+        <div className="ml-auto flex items-center gap-2 min-[1200px]:ml-2">
+          <div className="hidden shrink-0 sm:block">
             <CvButton size="sm" />
           </div>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
+            aria-controls="mobile-nav-drawer"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="flex h-9 w-9 items-center justify-center rounded-sm border border-border lg:hidden"
+            className="flex h-11 w-11 items-center justify-center border border-[#3b3b3b] bg-[#171717] transition-colors hover:border-[#b7ff5a] min-[1200px]:hidden"
           >
-            <span className="flex flex-col gap-[3px]">
-              <span className="h-[2px] w-4 bg-foreground" />
-              <span className="h-[2px] w-4 bg-foreground" />
-              <span className="h-[2px] w-4 bg-foreground" />
+            <span className="flex flex-col gap-[4px]">
+              <span className="h-[2px] w-4 bg-[#b7ff5a]" />
+              <span className="h-[2px] w-4 bg-[#f4f4f0]" />
+              <span className="h-[2px] w-4 bg-[#7418e8]" />
             </span>
           </button>
         </div>
       </div>
 
       {open && (
-        <nav className="border-t border-border bg-background px-5 py-3 lg:hidden">
-          <ul className="grid grid-cols-2 gap-1">
+        <nav
+          id="mobile-nav-drawer"
+          aria-label="Mobile navigation"
+          className="pixel-grid border-t border-[#3b3b3b] px-5 py-4 min-[1200px]:hidden sm:px-8"
+        >
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {NAV.map((item) => (
               <li key={item.to}>
                 <Link
                   to={item.to}
                   onClick={() => setOpen(false)}
-                  className="block rounded-sm px-2 py-2 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground"
-                  activeProps={{ className: "text-foreground font-medium" }}
+                  className="flex min-h-[44px] items-center border border-[#3b3b3b] bg-[#171717] px-3 py-2 font-mono text-xs uppercase tracking-[0.12em] text-[#aaa99f] hover:border-[#b7ff5a] hover:text-[#f4f4f0]"
+                  activeProps={{
+                    className: "!border-[#b7ff5a] bg-[#202020] font-bold !text-[#b7ff5a]",
+                  }}
                 >
                   {item.label}
                 </Link>
