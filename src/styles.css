@@ -5,23 +5,25 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design system — Mistral-inspired: warm cream canvas, ink-black type,
- * flame gradient (red -> orange -> amber -> yellow), squared corners,
- * tight geometric grotesque type.
+ * CartoonUI Cyber-Brutalist Design System (per VEDANGSUI.md)
+ * - Charcoal/near-black grid canvas (#101010 / #080808)
+ * - Acid-lime primary (#b7ff5a) + Electric-purple secondary (#7418e8)
+ * - 3-font system: Press Start 2P (display), Space Grotesk (body), IBM Plex Mono (mono)
+ * - Hard rectangular pixel corners, stepped transitions, offset pixel shadows
  */
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
 
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Space Mono", ui-monospace, monospace;
+  --font-display: "Press Start 2P", ui-monospace, monospace;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -44,79 +46,72 @@
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
 
-  --color-flame-red: var(--flame-red);
-  --color-flame-orange: var(--flame-orange);
-  --color-flame-amber: var(--flame-amber);
-  --color-flame-yellow: var(--flame-yellow);
-  --color-flame-sand: var(--flame-sand);
-  --color-ink: var(--ink);
+  --color-lime: var(--lime);
+  --color-lime-bright: var(--lime-bright);
+  --color-purple: var(--purple);
+  --color-purple-bright: var(--purple-bright);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-bg-deep: var(--bg-deep);
 }
 
 :root {
-  --radius: 0.25rem;
+  --radius: 0px;
 
-  --background: oklch(0.985 0.014 92);
-  --foreground: oklch(0.19 0.012 60);
-  --card: oklch(1 0.005 95);
-  --card-foreground: oklch(0.19 0.012 60);
-  --popover: oklch(1 0.005 95);
-  --popover-foreground: oklch(0.19 0.012 60);
+  /* CartoonUI palette */
+  --bg: #101010;
+  --bg-deep: #080808;
+  --surface: #171717;
+  --surface-raised: #202020;
+  --surface-light: #f1f0e9;
 
-  --primary: oklch(0.19 0.012 60);
-  --primary-foreground: oklch(0.985 0.014 92);
-  --secondary: oklch(0.955 0.024 88);
-  --secondary-foreground: oklch(0.19 0.012 60);
-  --muted: oklch(0.955 0.024 88);
-  --muted-foreground: oklch(0.47 0.02 65);
-  --accent: oklch(0.7 0.196 44);
-  --accent-foreground: oklch(0.99 0.01 95);
-  --destructive: oklch(0.55 0.225 28);
-  --destructive-foreground: oklch(0.99 0.01 95);
-  --border: oklch(0.87 0.02 80);
-  --input: oklch(0.87 0.02 80);
-  --ring: oklch(0.7 0.196 44);
+  --lime: #b7ff5a;
+  --lime-bright: #c5ff69;
+  --purple: #7418e8;
+  --purple-bright: #8c32ff;
 
-  --flame-red: oklch(0.55 0.225 28);
-  --flame-orange: oklch(0.7 0.196 44);
-  --flame-amber: oklch(0.81 0.165 72);
-  --flame-yellow: oklch(0.9 0.165 96);
-  --flame-sand: oklch(0.96 0.05 95);
-  --ink: oklch(0.19 0.012 60);
+  --text: #f4f4f0;
+  --text-muted: #aaa99f;
+  --text-dim: #77766f;
+  --border: #3b3b3b;
+  --border-strong: #626262;
 
-  --gradient-flame: linear-gradient(
-    90deg,
-    var(--flame-red) 0%,
-    var(--flame-orange) 33%,
-    var(--flame-amber) 66%,
-    var(--flame-yellow) 100%
-  );
-  --gradient-flame-soft: linear-gradient(
-    135deg,
-    var(--flame-sand) 0%,
-    color-mix(in oklab, var(--flame-amber) 35%, transparent) 100%
-  );
-  --shadow-block: 4px 4px 0 0 var(--ink);
-  --shadow-block-sm: 2px 2px 0 0 var(--ink);
-}
+  --success: #a8f06a;
+  --warning: #ffd166;
+  --danger: #ff5c65;
 
-.dark {
-  --background: oklch(0.16 0.014 60);
-  --foreground: oklch(0.97 0.012 92);
-  --card: oklch(0.21 0.016 62);
-  --card-foreground: oklch(0.97 0.012 92);
-  --popover: oklch(0.21 0.016 62);
-  --popover-foreground: oklch(0.97 0.012 92);
-  --primary: oklch(0.97 0.012 92);
-  --primary-foreground: oklch(0.16 0.014 60);
-  --secondary: oklch(0.26 0.018 62);
-  --secondary-foreground: oklch(0.97 0.012 92);
-  --muted: oklch(0.26 0.018 62);
-  --muted-foreground: oklch(0.72 0.02 80);
-  --accent: oklch(0.72 0.196 44);
-  --accent-foreground: oklch(0.16 0.014 60);
-  --border: oklch(1 0 0 / 14%);
-  --input: oklch(1 0 0 / 18%);
-  --ink: oklch(0.97 0.012 92);
+  --font-display: "Press Start 2P", monospace;
+  --font-body: "Space Grotesk", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  --grid-size: 32px;
+  --content-width: 1240px;
+
+  /* Semantic bindings */
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--text);
+
+  --primary: var(--lime);
+  --primary-foreground: #080808;
+  --secondary: var(--surface-raised);
+  --secondary-foreground: var(--text);
+  --muted: var(--surface-raised);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--purple);
+  --accent-foreground: var(--text);
+  --destructive: var(--danger);
+  --destructive-foreground: #080808;
+  --input: var(--border);
+  --ring: var(--lime);
+
+  --shadow-block: 4px 4px 0 0 var(--lime);
+  --shadow-block-sm: 3px 3px 0 0 var(--lime);
+  --shadow-block-purple: 4px 4px 0 0 var(--purple);
+  --shadow-block-dark: 4px 4px 0 0 #000000;
 }
 
 @layer base {
@@ -124,34 +119,62 @@
     border-color: var(--color-border);
   }
 
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--text);
+    overflow-x: clip;
+  }
+
   body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
+    background-color: var(--bg);
+    color: var(--text);
     font-family: var(--font-sans);
+    line-height: 1.65;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
   }
 
   h1,
-  h2,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+  }
+
   h3,
   h4 {
-    font-family: var(--font-display);
-    letter-spacing: -0.03em;
+    font-family: var(--font-sans);
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--lime);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--lime);
+    color: #080808;
   }
 }
 
-@utility text-flame {
-  background-image: var(--gradient-flame);
-  background-clip: text;
-  color: transparent;
+/* Continuous 32px engineering grid */
+@utility pixel-grid {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
 }
 
-@utility bg-flame {
-  background-image: var(--gradient-flame);
-}
-
-@utility bg-flame-soft {
-  background-image: var(--gradient-flame-soft);
+/* Subtle fine micro-grid for blueprint/terminal frames */
+@utility pixel-grid-fine {
+  background-color: var(--bg-deep);
+  background-image:
+    linear-gradient(to right, rgba(183, 255, 90, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(183, 255, 90, 0.05) 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
 @utility shadow-block {
@@ -162,12 +185,112 @@
   box-shadow: var(--shadow-block-sm);
 }
 
-@utility rule-flame {
-  height: 3px;
-  background-image: var(--gradient-flame);
+@utility shadow-block-purple {
+  box-shadow: var(--shadow-block-purple);
 }
 
-/* Custom circle cursor (see src/components/CursorRing.tsx) */
+@utility shadow-block-dark {
+  box-shadow: var(--shadow-block-dark);
+}
+
+/* Pixel accent rules */
+@utility rule-pixel {
+  height: 4px;
+  background-image: linear-gradient(
+    90deg,
+    var(--lime) 0%,
+    var(--lime) 68%,
+    var(--purple) 68%,
+    var(--purple) 100%
+  );
+}
+
+@utility rule-lime {
+  height: 3px;
+  background-color: var(--lime);
+}
+
+/* Stepped pixel checker edge between dark grid & full-bleed color sections */
+.pixel-checker-lime {
+  height: 16px;
+  background-image:
+    linear-gradient(45deg, var(--lime) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--lime) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--lime) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--lime) 75%);
+  background-size: 16px 16px;
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+}
+
+.pixel-checker-purple {
+  height: 16px;
+  background-image:
+    linear-gradient(45deg, var(--purple) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--purple) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--purple) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--purple) 75%);
+  background-size: 16px 16px;
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+}
+
+/* Blinking pixel terminal cursor (footer / status) */
+@keyframes pixel-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-pixel-blink {
+  animation: pixel-blink 1.1s steps(1, end) infinite;
+}
+
+/* Pixel reveal transition */
+@keyframes pixel-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-pixel-rise {
+  animation: pixel-rise 0.35s steps(6, end) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-pixel-blink,
+  .animate-pixel-rise {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Custom pixel targeting cursor (see src/components/CursorRing.tsx) */
 html.cursor-ring-active,
 html.cursor-ring-active * {
   cursor: none !important;
