@@ -39,6 +39,7 @@ export function useCollection(section: SectionKey) {
         setItems(remoteData[section]);
         try {
           window.localStorage.setItem(key, JSON.stringify(remoteData[section]));
+          window.dispatchEvent(new Event(COLLECTION_CHANGE_EVENT));
         } catch {
           /* ignore */
         }
@@ -79,6 +80,12 @@ export function useCollection(section: SectionKey) {
     [items, persist],
   );
 
+  const updateItem = useCallback(
+    (id: string, patch: Omit<PortfolioItem, "id">) =>
+      persist(items.map((item) => (item.id === id ? { ...patch, id } : item))),
+    [items, persist],
+  );
+
   const removeItem = useCallback(
     (id: string) => persist(items.filter((i) => i.id !== id)),
     [items, persist],
@@ -99,5 +106,5 @@ export function useCollection(section: SectionKey) {
     persist(defaults);
   }, [persist, section]);
 
-  return { items, hydrated, addItem, removeItem, reset };
+  return { items, hydrated, addItem, updateItem, removeItem, reset };
 }
