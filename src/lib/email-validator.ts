@@ -106,7 +106,7 @@ export function validateRealEmail(email: string): EmailValidationResult {
   const [localPart, domainPart] = parts;
 
   // Local part checks
-  if (localPart.length === 0 || localPart.length > 64) {
+  if (!localPart || localPart.length > 64) {
     return { valid: false, reason: "Invalid username portion of email." };
   }
 
