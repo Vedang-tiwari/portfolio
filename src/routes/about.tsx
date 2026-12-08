@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CvButton } from "@/components/CvButton";
+import { AboutStats } from "@/components/AboutStats";
 import { AboutText } from "@/components/AboutText";
 import { ConnectWithMe } from "@/components/ConnectWithMe";
+import { CvButton } from "@/components/CvButton";
+import { SectionIndex } from "@/components/PixelPrimitives";
 import { PROFILE } from "@/lib/portfolio";
 
 export const Route = createFileRoute("/about")({
@@ -25,24 +27,44 @@ export const Route = createFileRoute("/about")({
 
 function About() {
   return (
-    <section className="mx-auto max-w-3xl px-5 py-16">
-      <h1 className="text-4xl font-bold sm:text-5xl">About me</h1>
-      <div className="mt-6 rule-flame w-24" />
-      {/* Owner-editable copy (see /owner); falls back to PROFILE.about */}
-      <AboutText className="mt-8 text-lg text-muted-foreground" />
+    <section className="mx-auto max-w-[920px] px-5 py-16 sm:px-8">
+      <SectionIndex index="00" label="PROFILE DOSSIER" />
+      <h1 className="mt-5 font-display text-[1.35rem] uppercase text-[#f4f4f0] sm:text-3xl lg:text-4xl">
+        About me
+      </h1>
+      <div className="rule-pixel mt-6 w-28" />
 
-      <dl className="mt-10 grid gap-4 sm:grid-cols-2">
+      {/* Owner-editable copy (see /owner); falls back to PROFILE.about */}
+      <AboutText className="mt-8 border border-[#3b3b3b] bg-[#171717] p-6 text-base text-[#aaa99f] shadow-[4px_4px_0_0_#000000] sm:p-8 sm:text-lg" />
+
+      <AboutStats className="mt-8" />
+
+      <dl className="mt-8 grid gap-4 sm:grid-cols-2">
         {[
-          { k: "Education", v: PROFILE.degree },
-          { k: "Role", v: PROFILE.role },
-          { k: "Based in", v: PROFILE.location },
-          { k: "Email", v: PROFILE.email },
+          { k: "Education", v: PROFILE.degree, href: undefined },
+          { k: "Role", v: PROFILE.role, href: undefined },
+          { k: "Based in", v: PROFILE.location, href: undefined },
+          { k: "Email", v: PROFILE.email, href: `mailto:${PROFILE.email}` },
         ].map((row) => (
-          <div key={row.k} className="border border-border bg-card p-4">
-            <dt className="font-mono text-xs uppercase tracking-[0.16em] text-flame-red">
+          <div
+            key={row.k}
+            className="border border-[#3b3b3b] bg-[#171717] p-4 transition-colors hover:border-[#b7ff5a]"
+          >
+            <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#b7ff5a]">
               {row.k}
             </dt>
-            <dd className="mt-1.5 text-sm">{row.v}</dd>
+            <dd className="mt-1.5 font-sans text-sm font-medium text-[#f4f4f0]">
+              {row.href ? (
+                <a
+                  href={row.href}
+                  className="underline decoration-[#b7ff5a] decoration-2 underline-offset-4 hover:text-[#b7ff5a]"
+                >
+                  {row.v}
+                </a>
+              ) : (
+                row.v
+              )}
+            </dd>
           </div>
         ))}
       </dl>
@@ -52,7 +74,7 @@ function About() {
       </div>
 
       {/* Connect with Me — owner-managed links, view-only for everyone */}
-      <ConnectWithMe className="mt-14" />
+      <ConnectWithMe className="mt-16" />
     </section>
   );
 }
