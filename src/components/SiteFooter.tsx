@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { PROFILE, SECTIONS, SECTION_ORDER, SOCIALS } from "@/lib/portfolio";
-import { useRegistration } from "@/lib/use-registration";
 import { useOwner } from "@/lib/use-owner";
+import { useRegistration } from "@/lib/use-registration";
 import { EarthFooterFrame } from "./EarthFooterFrame";
 
 export function SiteFooter() {
@@ -28,35 +28,20 @@ export function SiteFooter() {
 
   return (
     <footer className="mt-20">
-      {/* Signature Pixelated Earth closing frame */}
-      <EarthFooterFrame />
+      {/* Reference-matched Earth + Lime band + Phone + Lower-right Panel composition */}
+      <EarthFooterFrame
+        registration={registration}
+        href={href}
+        fileName={fileName}
+        onDownload={notifyDownload}
+      />
 
-      {/* Electric-purple stepped pixel edge into deep black end screen */}
-      <div className="pixel-checker-purple" aria-hidden="true" />
-      <div className="border-t-2 border-[#7418e8] bg-[#080808] text-[#f4f4f0]">
+      {/* Functional portfolio footer bar seamlessly continuing the dark grid base */}
+      <div className="border-t border-[#2B2B2B] bg-[#0A0A0A] text-[#F2F2F2]">
         <div className="mx-auto max-w-[1240px] px-5 pb-24 pt-12 min-[1380px]:pb-12 sm:px-8">
-          {/* Retro transmission banner */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#3b3b3b] pb-8">
+          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#b685ff]">
-                [STATUS // END OF TRANSMISSION]
-              </p>
-              <p className="mt-3 font-display text-xl uppercase leading-snug text-[#f4f4f0] sm:text-2xl">
-                THANKS FOR SCROLLING
-                <span className="animate-pixel-blink ml-2 inline-block text-[#b7ff5a]">_</span>
-              </p>
-            </div>
-            <a
-              href={`mailto:${PROFILE.email}`}
-              className="inline-flex items-center gap-2 border-2 border-[#b7ff5a] bg-[#b7ff5a] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#080808] shadow-[4px_4px_0_0_#7418e8] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
-            >
-              INITIATE CONTACT ↗
-            </a>
-          </div>
-
-          <div className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <p className="font-mono text-base font-bold uppercase tracking-[0.12em] text-[#b7ff5a]">
+              <p className="font-mono text-base font-bold uppercase tracking-[0.12em] text-[#B4FE83]">
                 {PROFILE.siteName}
               </p>
               <p className="mt-2 max-w-xs text-sm text-[#aaa99f]">
@@ -64,7 +49,7 @@ export function SiteFooter() {
               </p>
               <a
                 href={`mailto:${PROFILE.email}`}
-                className="mt-3 inline-block font-mono text-xs text-[#f4f4f0] underline decoration-[#b7ff5a] decoration-2 underline-offset-4 hover:text-[#b7ff5a]"
+                className="mt-3 inline-block font-mono text-xs text-[#F2F2F2] underline decoration-[#B4FE83] decoration-2 underline-offset-4 hover:text-[#B4FE83]"
               >
                 {PROFILE.email}
               </a>
@@ -79,7 +64,7 @@ export function SiteFooter() {
                   <li key={key}>
                     <Link
                       to={SECTIONS[key].path}
-                      className="font-mono text-xs uppercase tracking-[0.1em] text-[#aaa99f] transition-colors hover:text-[#b7ff5a]"
+                      className="font-mono text-xs uppercase tracking-[0.1em] text-[#aaa99f] transition-colors hover:text-[#B4FE83]"
                     >
                       {SECTIONS[key].label}
                     </Link>
@@ -96,7 +81,7 @@ export function SiteFooter() {
                 <li>
                   <Link
                     to="/about"
-                    className="font-mono text-xs uppercase tracking-[0.1em] text-[#aaa99f] transition-colors hover:text-[#b7ff5a]"
+                    className="font-mono text-xs uppercase tracking-[0.1em] text-[#aaa99f] transition-colors hover:text-[#B4FE83]"
                   >
                     About me
                   </Link>
@@ -107,14 +92,14 @@ export function SiteFooter() {
                       href={href}
                       download={fileName}
                       onClick={notifyDownload}
-                      className="font-mono text-xs uppercase tracking-[0.1em] text-[#b7ff5a] underline underline-offset-4 hover:text-[#c5ff69]"
+                      className="font-mono text-xs uppercase tracking-[0.1em] text-[#B4FE83] underline underline-offset-4 hover:text-[#c5ff69]"
                     >
                       Download CV
                     </a>
                   ) : (
                     <Link
                       to="/resume"
-                      className="font-mono text-xs uppercase tracking-[0.1em] text-[#aaa99f] transition-colors hover:text-[#b7ff5a]"
+                      className="font-mono text-xs uppercase tracking-[0.1em] text-[#aaa99f] transition-colors hover:text-[#B4FE83]"
                     >
                       Register to unlock CV
                     </Link>
@@ -123,7 +108,7 @@ export function SiteFooter() {
                 <li>
                   <Link
                     to="/owner"
-                    className="font-mono text-xs uppercase tracking-[0.1em] text-[#aaa99f] transition-colors hover:text-[#b7ff5a]"
+                    className="font-mono text-xs uppercase tracking-[0.1em] text-[#aaa99f] transition-colors hover:text-[#B4FE83]"
                   >
                     Owner studio
                   </Link>
@@ -144,9 +129,9 @@ export function SiteFooter() {
                         href={s.href}
                         target={isMail ? undefined : "_blank"}
                         rel={isMail ? undefined : "noreferrer noopener"}
-                        className="font-mono text-xs text-[#aaa99f] transition-colors hover:text-[#b7ff5a]"
+                        className="font-mono text-xs text-[#aaa99f] transition-colors hover:text-[#B4FE83]"
                       >
-                        <span className="uppercase tracking-[0.08em] text-[#f4f4f0]">
+                        <span className="uppercase tracking-[0.08em] text-[#F2F2F2]">
                           {s.label}
                         </span>{" "}
                         {s.handle && <span className="text-[#77766f]">{s.handle}</span>}
@@ -158,7 +143,7 @@ export function SiteFooter() {
             </div>
           </div>
 
-          <div className="mt-10 border-t border-[#3b3b3b] pt-6">
+          <div className="mt-10 border-t border-[#2B2B2B] pt-6">
             <p className="font-mono text-xs text-[#77766f]">
               © {new Date().getFullYear()} {PROFILE.name}. Built with React + TanStack Router.
             </p>
