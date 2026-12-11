@@ -14,6 +14,8 @@ export interface PortfolioItem {
   /** Short kicker: tech stack, issuer, date, tag... */
   meta: string;
   description: string;
+  /** Optional flag to pin/feature this entry inside Home section previews. */
+  pinned?: boolean;
   /** Optional external link (repo, article, credential). */
   url?: string;
   /** Optional attached file (e.g. for certificates). */
@@ -377,6 +379,32 @@ export interface Registration {
 
 export function newId() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+/**
+ * Selects entries for a Home section preview:
+ * - No pinned items -> falls back to the first `baseLimit` items.
+ * - With pinned items -> shows all pinned items first, filling remaining slots up to `baseLimit`.
+ */
+export function selectHomeSectionItems(
+  items: readonly PortfolioItem[],
+  baseLimit = 3,
+): PortfolioItem[] {
+  const pinned = items.filter((item) => Boolean(item.pinned));
+  if (pinned.length === 0) return items.slice(0, baseLimit);
+  if (pinned.length >= baseLimit) return pinned;
+  const unpinned = items.filter((item) => !item.pinned);
+  return [...pinned, ...unpinned.slice(0, baseLimit - pinned.length)];
+}
+
+/**
+ * Returns a copy of `items` with pinned entries ordered first while preserving relative order.
+ */
+export function sortWithPinnedFirst(items: readonly PortfolioItem[]): PortfolioItem[] {
+  const pinned = items.filter((item) => Boolean(item.pinned));
+  if (pinned.length === 0) return [...items];
+  const unpinned = items.filter((item) => !item.pinned);
+  return [...pinned, ...unpinned];
 }
 
 export interface FullPortfolioData {
