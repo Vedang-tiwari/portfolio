@@ -1,8 +1,17 @@
-import { FileUp, Pencil, Plus, Trash2, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { FileUp, Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { fileToStored, formatBytes } from "@/lib/owner";
-import { SECTION_ORDER, SECTIONS, type PortfolioItem, type SectionKey } from "@/lib/portfolio";
+import {
+  getPortfolioSyncSummary,
+  PORTFOLIO_SYNC_EVENT,
+  SECTION_ORDER,
+  SECTIONS,
+  syncPendingPortfolioChanges,
+  type PortfolioItem,
+  type SavePortfolioResult,
+  type SectionKey,
+} from "@/lib/portfolio";
 import { useCollection } from "@/lib/use-collection";
 
 /**
@@ -16,6 +25,37 @@ export function OwnerCollections({
   activeSection?: SectionKey | "all";
 }) {
   const sectionsToShow = activeSection === "all" ? SECTION_ORDER : [activeSection];
+  const [syncSummary, setSyncSummary] = useState(() => getPortfolioSyncSummary());
+  const [syncing, setSyncing] = useState(false);
+  const [syncFeedback, setSyncFeedback] = useState("");
+
+  useEffect(() => {
+    const refreshSync = () => setSyncSummary(getPortfolioSyncSummary());
+    refreshSync();
+    window.addEventListener(PORTFOLIO_SYNC_EVENT, refreshSync);
+    window.addEventListener("storage", refreshSync);
+    return () => {
+      window.removeEventListener(PORTFOLIO_SYNC_EVENT, refreshSync);
+      window.removeEventListener("storage", refreshSync);
+    };
+  }, []);
+
+  async function handleRetrySync() {
+    if (syncing) return;
+    setSyncing(true);
+    setSyncFeedback("");
+    try {
+      const result = await syncPendingPortfolioChanges();
+      setSyncSummary(getPortfolioSyncSummary());
+      setSyncFeedback(
+        result.remotePersisted
+          ? "Pending browser edits synced to server."
+          : (result.error ?? "Still stored in browser only; remote sync did not succeed."),
+      );
+    } finally {
+      setSyncing(false);
+    }
+  }
 
   return (
     <div>
@@ -30,6 +70,36 @@ export function OwnerCollections({
           Add, edit, delete, and restore entries synced to public portfolio pages.
         </p>
       </div>
+      {(syncSummary.hasPending || syncFeedback) && (
+        <div
+          role="status"
+          className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-[#b7ff5a]/50 bg-[#101010] px-4 py-3"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="font-mono text-xs text-[#b7ff5a]">
+              {syncSummary.hasPending
+                ? `BROWSER-PRESERVED CHANGES (${syncSummary.pendingScopes.join(", ")})`
+                : "SYNC COMPLETE"}
+            </p>
+            <p className="mt-1 text-xs text-[#aaa99f]">
+              {syncFeedback ||
+                syncSummary.lastError ||
+                "Edits are preserved in this browser across refreshes until remote persistence catches up."}
+            </p>
+          </div>
+          {syncSummary.hasPending && (
+            <button
+              type="button"
+              disabled={syncing}
+              onClick={handleRetrySync}
+              className="inline-flex min-h-[36px] items-center gap-1.5 border border-[#b7ff5a] bg-[#b7ff5a] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-[0.1em] text-[#080808] disabled:opacity-50"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              {syncing ? "Syncing..." : "Sync to server"}
+            </button>
+          )}
+        </div>
+      )}
       <div className="mt-6 grid gap-6">
         {sectionsToShow.map((key) => (
           <SectionManager key={key} section={key} />
@@ -83,7 +153,7 @@ function SectionManager({ section }: { section: SectionKey }) {
     setFormOpen(true);
   }
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim() || busy) return;
 
@@ -95,14 +165,28 @@ function SectionManager({ section }: { section: SectionKey }) {
       ...(attachment ? { attachment } : {}),
     };
 
-    if (editingId) {
-      updateItem(editingId, payload);
-      setStatusMsg(`Updated “${payload.title}”.`);
-    } else {
-      addItem(payload);
-      setStatusMsg(`Added “${payload.title}”.`);
+    setBusy(true);
+    setFormError("");
+    try {
+      const actionVerb = editingId ? "Updated" : "Added";
+      const result: SavePortfolioResult = editingId
+        ? await updateItem(editingId, payload)
+        : await addItem(payload);
+
+      if (!result.localSaved && !result.remotePersisted) {
+        setFormError(result.error ?? "Failed to save entry locally or remotely.");
+        return;
+      }
+
+      setStatusMsg(
+        result.remotePersisted
+          ? `${actionVerb} “${payload.title}”.`
+          : `${actionVerb} “${payload.title}” (${result.error ?? "preserved in browser only"}).`,
+      );
+      resetForm();
+    } finally {
+      setBusy(false);
     }
-    resetForm();
   }
 
   return (
@@ -282,9 +366,10 @@ function SectionManager({ section }: { section: SectionKey }) {
           <div className="sm:col-span-2">
             <button
               type="submit"
-              className="min-h-[40px] border border-[#b7ff5a] bg-[#b7ff5a] px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#080808] transition-transform hover:-translate-y-0.5"
+              disabled={busy}
+              className="min-h-[40px] border border-[#b7ff5a] bg-[#b7ff5a] px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#080808] transition-transform hover:-translate-y-0.5 disabled:opacity-50"
             >
-              {editingId ? `Update ${meta.itemNoun}` : `Save ${meta.itemNoun}`}
+              {busy ? "Saving..." : editingId ? `Update ${meta.itemNoun}` : `Save ${meta.itemNoun}`}
             </button>
           </div>
         </form>
@@ -359,15 +444,29 @@ function SectionManager({ section }: { section: SectionKey }) {
           if (target === "reset") {
             setBusy(true);
             try {
-              await reset();
-              setStatusMsg(`Restored defaults for ${meta.title}.`);
+              const result = await reset();
+              setStatusMsg(
+                result.remotePersisted
+                  ? `Restored defaults for ${meta.title}.`
+                  : `Restored defaults for ${meta.title} (${result.error ?? "preserved in browser only"}).`,
+              );
             } finally {
               setBusy(false);
             }
           } else if (target) {
             const removed = items.find((i) => i.id === target)?.title;
-            removeItem(target);
-            setStatusMsg(removed ? `Deleted “${removed}”.` : "Entry removed.");
+            setBusy(true);
+            try {
+              const result = await removeItem(target);
+              const label = removed ? `Deleted “${removed}”` : "Entry removed";
+              setStatusMsg(
+                result.remotePersisted
+                  ? `${label}.`
+                  : `${label} (${result.error ?? "preserved in browser only"}).`,
+              );
+            } finally {
+              setBusy(false);
+            }
           }
         }}
       />
