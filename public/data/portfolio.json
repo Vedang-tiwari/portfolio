@@ -5,21 +5,24 @@
       "meta": "Python · FastAPI · LangGraph · A2A · MCP · Pydantic · SQLAlchemy · PostgreSQL · Redis · Alembic · OpenTelemetry · Docker",
       "description": "AgentMesh is a Python-based distributed platform for orchestrating specialized AI agents using FastAPI, LangGraph, A2A, and MCP. It uses PostgreSQL and Redis for persistence and coordination, with Docker deployment and OpenTelemetry for observability.",
       "url": "https://github.com/Vedang-tiwari/Agent-Mesh",
-      "id": "mxitk6t7-adp1v"
+      "id": "mxitk6t7-adp1v",
+      "pinned": true
     },
     {
       "title": "Break RAG",
       "meta": "Deploy-Core is a Python platform that automates Docker application deployment, monitoring, distributed tracing, performa",
       "description": "Break-RAG is a modular Python framework for evaluating, stress-testing, and identifying reliability and security weaknesses in Retrieval-Augmented Generation applications. It supports retrieval metrics, answer grounding, citation accuracy, adversarial attack simulations, flexible RAG adapters, and structured HTML, JSON, CSV, and Excel reports",
       "url": "https://github.com/Vedang-tiwari?tab=repositories",
-      "id": "mxitgmk7-cfcwl"
+      "id": "mxitgmk7-cfcwl",
+      "pinned": true
     },
     {
       "title": "Deploy Core",
       "meta": "Python · Pydantic · FastAPI · Typer · Docker · Docker Compose · SQLite · SQLAlchemy · OpenTelemetry · Jaeger · Prometheu",
       "description": "Deploy-Core is a Python platform that automates Docker application deployment, monitoring, distributed tracing, performance regression detection, reporting, and rollback through a CLI or optional REST API.",
       "url": "https://github.com/Vedang-tiwari/deploy-core",
-      "id": "mxitda0v-o1lgz"
+      "id": "mxitda0v-o1lgz",
+      "pinned": true
     },
     {
       "title": "Chaos Probe",
