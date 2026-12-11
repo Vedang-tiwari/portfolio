@@ -6,13 +6,7 @@
  * live in the UI (changes are stored in the visitor's localStorage).
  */
 
-export type SectionKey =
-  | "projects"
-  | "skills"
-  | "achievements"
-  | "certificates"
-  | "notes"
-  | "blog";
+export type SectionKey = "projects" | "skills" | "achievements" | "certificates" | "notes" | "blog";
 
 export interface PortfolioItem {
   id: string;
@@ -74,7 +68,6 @@ export const SOCIALS: SocialLink[] = [
   { label: "Kaggle", handle: "@vedang01tiwari", href: "https://www.kaggle.com/vedang01tiwari" },
 ];
 
-
 /* --------------------------------------------------------------- sections */
 
 export interface SectionMeta {
@@ -93,8 +86,7 @@ export const SECTIONS: Record<SectionKey, SectionMeta> = {
     path: "/projects",
     label: "Projects",
     title: "Projects",
-    blurb:
-      "Applied ML and AI-native builds — from data pipeline to deployed interface.",
+    blurb: "Applied ML and AI-native builds — from data pipeline to deployed interface.",
     itemNoun: "project",
     metaLabel: "Stack",
   },
@@ -255,7 +247,8 @@ export const DEFAULT_ITEMS: Record<SectionKey, PortfolioItem[]> = {
       id: "c3",
       title: "Cloud Practitioner",
       meta: "AWS",
-      description: "PLACEHOLDER — Core cloud services, pricing models and shared-responsibility security.",
+      description:
+        "PLACEHOLDER — Core cloud services, pricing models and shared-responsibility security.",
       url: "https://aws.amazon.com/",
     },
   ],
@@ -397,73 +390,509 @@ export interface FullPortfolioData {
   socials?: SocialLink[] | null;
 }
 
-let inMemoryCache: FullPortfolioData | null = null;
+export type PortfolioScopeKey = SectionKey | "about" | "socials";
 
-export async function fetchPortfolioData(): Promise<FullPortfolioData | null> {
-  try {
-    const res = await fetch("/api/portfolio");
-    if (res.ok) {
-      const data = (await res.json()) as FullPortfolioData;
-      inMemoryCache = data;
-      return data;
-    }
-  } catch {
-    /* try static file fallback */
-  }
-
-  try {
-    const res = await fetch("/data/portfolio.json");
-    if (res.ok) {
-      const data = (await res.json()) as FullPortfolioData;
-      inMemoryCache = data;
-      return data;
-    }
-  } catch {
-    /* fallback to local defaults */
-  }
-
-  return inMemoryCache;
+export interface SavePortfolioResult {
+  ok: boolean;
+  localSaved: boolean;
+  remotePersisted: boolean;
+  error?: string;
 }
 
-export async function savePortfolioData(partial: Partial<FullPortfolioData>): Promise<void> {
-  const current = inMemoryCache ?? {
-    projects: readCollection("projects"),
-    skills: readCollection("skills"),
-    achievements: readCollection("achievements"),
-    certificates: readCollection("certificates"),
-    notes: readCollection("notes"),
-    blog: readCollection("blog"),
-    about: null,
-    socials: null,
+export interface PortfolioSyncSummary {
+  hasPending: boolean;
+  pendingScopes: PortfolioScopeKey[];
+  lastError?: string;
+}
+
+interface ScopeSyncRecord {
+  localHash: string;
+  baseRemoteHash: string | null;
+  pendingRemote: boolean;
+  remotePersisted: boolean;
+  error?: string;
+  updatedAt: number;
+  confirmedAt?: number;
+}
+
+interface PortfolioSyncState {
+  lastRemoteHashes: Partial<Record<PortfolioScopeKey, string>>;
+  scopes: Partial<Record<PortfolioScopeKey, ScopeSyncRecord>>;
+}
+
+export const PORTFOLIO_SYNC_KEY = "vt-portfolio:sync-meta";
+export const PORTFOLIO_SYNC_EVENT = "vt-portfolio-sync";
+
+const OWNER_CONTENT_STORAGE_KEY = "vt-portfolio:owner-content";
+const REMOTE_PROPAGATION_WINDOW_MS = 5 * 60 * 1000;
+
+let inMemoryCache: FullPortfolioData | null = null;
+let inFlightFetch: Promise<FullPortfolioData | null> | null = null;
+let saveQueue: Promise<SavePortfolioResult> = Promise.resolve({
+  ok: true,
+  localSaved: true,
+  remotePersisted: true,
+});
+let localMutationEpoch = 0;
+
+/**
+ * Deterministic fast hash for comparing portfolio snapshots without storing large duplicates.
+ */
+export function fingerprintPortfolioValue(value: unknown): string {
+  if (value === undefined) return "undefined";
+  const json = JSON.stringify(value) ?? "null";
+  let h1 = 0x811c9dc5;
+  let h2 = 5381;
+  for (let i = 0; i < json.length; i += 1) {
+    const code = json.charCodeAt(i);
+    h1 ^= code;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 = Math.imul(h2, 33) ^ code;
+  }
+  return `${json.length}:${(h1 >>> 0).toString(16)}:${(h2 >>> 0).toString(16)}`;
+}
+
+function readSyncState(): PortfolioSyncState {
+  if (typeof window === "undefined") {
+    return { lastRemoteHashes: {}, scopes: {} };
+  }
+  try {
+    const raw = window.localStorage.getItem(PORTFOLIO_SYNC_KEY);
+    if (!raw) return { lastRemoteHashes: {}, scopes: {} };
+    const parsed = JSON.parse(raw) as Partial<PortfolioSyncState>;
+    return {
+      lastRemoteHashes:
+        parsed && typeof parsed.lastRemoteHashes === "object" && parsed.lastRemoteHashes
+          ? parsed.lastRemoteHashes
+          : {},
+      scopes: parsed && typeof parsed.scopes === "object" && parsed.scopes ? parsed.scopes : {},
+    };
+  } catch {
+    return { lastRemoteHashes: {}, scopes: {} };
+  }
+}
+
+function writeSyncState(state: PortfolioSyncState, emit = false): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(PORTFOLIO_SYNC_KEY, JSON.stringify(state));
+  } catch {
+    /* ignore storage quota failure here; collection write reports it */
+  }
+  if (emit) {
+    window.dispatchEvent(new Event(PORTFOLIO_SYNC_EVENT));
+  }
+}
+
+function readStoredOwnerFields(): {
+  hasRecord: boolean;
+  about: string[] | null;
+  socials: SocialLink[] | null;
+} {
+  if (typeof window === "undefined") {
+    return { hasRecord: false, about: null, socials: null };
+  }
+  try {
+    const raw = window.localStorage.getItem(OWNER_CONTENT_STORAGE_KEY);
+    if (!raw) return { hasRecord: false, about: null, socials: null };
+    const parsed = JSON.parse(raw) as {
+      about?: unknown;
+      socials?: unknown;
+    } | null;
+    if (!parsed || typeof parsed !== "object") {
+      return { hasRecord: false, about: null, socials: null };
+    }
+    return {
+      hasRecord: true,
+      about: Array.isArray(parsed.about) ? (parsed.about as string[]) : null,
+      socials: Array.isArray(parsed.socials) ? (parsed.socials as SocialLink[]) : null,
+    };
+  } catch {
+    return { hasRecord: false, about: null, socials: null };
+  }
+}
+
+function hasStoredSection(section: SectionKey): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(storageKey(section)) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function buildPortfolioPayload(partial: Partial<FullPortfolioData>): FullPortfolioData {
+  const ownerStored = readStoredOwnerFields();
+  const base: FullPortfolioData = {
+    projects:
+      partial.projects !== undefined
+        ? partial.projects
+        : hasStoredSection("projects")
+          ? readCollection("projects")
+          : (inMemoryCache?.projects ?? readCollection("projects")),
+    skills:
+      partial.skills !== undefined
+        ? partial.skills
+        : hasStoredSection("skills")
+          ? readCollection("skills")
+          : (inMemoryCache?.skills ?? readCollection("skills")),
+    achievements:
+      partial.achievements !== undefined
+        ? partial.achievements
+        : hasStoredSection("achievements")
+          ? readCollection("achievements")
+          : (inMemoryCache?.achievements ?? readCollection("achievements")),
+    certificates:
+      partial.certificates !== undefined
+        ? partial.certificates
+        : hasStoredSection("certificates")
+          ? readCollection("certificates")
+          : (inMemoryCache?.certificates ?? readCollection("certificates")),
+    notes:
+      partial.notes !== undefined
+        ? partial.notes
+        : hasStoredSection("notes")
+          ? readCollection("notes")
+          : (inMemoryCache?.notes ?? readCollection("notes")),
+    blog:
+      partial.blog !== undefined
+        ? partial.blog
+        : hasStoredSection("blog")
+          ? readCollection("blog")
+          : (inMemoryCache?.blog ?? readCollection("blog")),
+    about:
+      "about" in partial && partial.about !== undefined
+        ? partial.about
+        : ownerStored.about !== null
+          ? ownerStored.about
+          : (inMemoryCache?.about ?? null),
+    socials:
+      "socials" in partial && partial.socials !== undefined
+        ? partial.socials
+        : ownerStored.socials !== null
+          ? ownerStored.socials
+          : (inMemoryCache?.socials ?? null),
   };
+  return base;
+}
 
-  const updated: FullPortfolioData = {
-    ...current,
-    ...partial,
+function recordPendingMutations(partial: Partial<FullPortfolioData>): Record<string, string> {
+  localMutationEpoch += 1;
+  const hashes: Record<string, string> = {};
+  const state = readSyncState();
+  const now = Date.now();
+  const allScopes: PortfolioScopeKey[] = [...SECTION_ORDER, "about", "socials"];
+
+  for (const scope of allScopes) {
+    if (!(scope in partial) || partial[scope] === undefined) continue;
+    const localHash = fingerprintPortfolioValue(partial[scope]);
+    hashes[scope] = localHash;
+    const existing = state.scopes[scope];
+    state.scopes[scope] = {
+      localHash,
+      baseRemoteHash: existing ? existing.baseRemoteHash : (state.lastRemoteHashes[scope] ?? null),
+      pendingRemote: true,
+      remotePersisted: false,
+      updatedAt: now,
+    };
+  }
+
+  writeSyncState(state, true);
+  return hashes;
+}
+
+function finalizeRemoteSyncResult(
+  sentHashes: Record<string, string>,
+  remotePersisted: boolean,
+  error?: string,
+): void {
+  const state = readSyncState();
+  const now = Date.now();
+  let changed = false;
+
+  for (const [scopeKey, sentHash] of Object.entries(sentHashes)) {
+    const scope = scopeKey as PortfolioScopeKey;
+    const rec = state.scopes[scope];
+    if (!rec || rec.localHash !== sentHash) continue;
+    if (remotePersisted) {
+      state.scopes[scope] = {
+        localHash: rec.localHash,
+        baseRemoteHash: rec.baseRemoteHash,
+        pendingRemote: false,
+        remotePersisted: true,
+        updatedAt: rec.updatedAt,
+        confirmedAt: now,
+      };
+    } else {
+      state.scopes[scope] = {
+        localHash: rec.localHash,
+        baseRemoteHash: rec.baseRemoteHash,
+        pendingRemote: true,
+        remotePersisted: false,
+        updatedAt: rec.updatedAt,
+        ...(error ? { error } : {}),
+        ...(rec.confirmedAt !== undefined ? { confirmedAt: rec.confirmedAt } : {}),
+      };
+    }
+    changed = true;
+  }
+
+  if (changed) {
+    writeSyncState(state, true);
+  }
+}
+
+/**
+ * Clears local sync tracking for a scope (used when resetting back to remote defaults).
+ */
+export function clearPortfolioSyncScope(scope: PortfolioScopeKey): void {
+  const state = readSyncState();
+  if (state.scopes[scope]) {
+    delete state.scopes[scope];
+    writeSyncState(state, true);
+  }
+}
+
+/**
+ * Returns whether any local edits still have not persisted remotely.
+ */
+export function getPortfolioSyncSummary(): PortfolioSyncSummary {
+  const state = readSyncState();
+  const pendingScopes: PortfolioScopeKey[] = [];
+  let lastError: string | undefined;
+
+  for (const [scope, rec] of Object.entries(state.scopes)) {
+    if (rec?.pendingRemote) {
+      pendingScopes.push(scope as PortfolioScopeKey);
+      if (rec.error) lastError = rec.error;
+    }
+  }
+
+  return {
+    hasPending: pendingScopes.length > 0,
+    pendingScopes,
+    ...(lastError ? { lastError } : {}),
   };
+}
 
-  inMemoryCache = updated;
+/**
+ * Determines whether incoming remote data should overwrite current browser state for a scope.
+ * Protects un-synced or newly committed local edits from being wiped by stale server snapshots.
+ */
+export function shouldAcceptRemoteScope<K extends PortfolioScopeKey>(
+  scope: K,
+  remoteValue: FullPortfolioData[K] | undefined,
+  currentLocalValue: FullPortfolioData[K],
+  hasLocalRecord = true,
+): boolean {
+  if (remoteValue === undefined) return false;
 
-  // Persist locally in localStorage as immediate fallback cache
+  const remoteHash = fingerprintPortfolioValue(remoteValue);
+  const localHashNow = fingerprintPortfolioValue(currentLocalValue);
+  const state = readSyncState();
+  const prevRemoteHash = state.lastRemoteHashes[scope];
+  let stateChanged = prevRemoteHash !== remoteHash;
+  let emitEvent = false;
+  state.lastRemoteHashes[scope] = remoteHash;
+
+  const rec = state.scopes[scope];
+  if (!rec) {
+    if (stateChanged) writeSyncState(state, false);
+    return true;
+  }
+
+  if (remoteHash === rec.localHash) {
+    delete state.scopes[scope];
+    writeSyncState(state, true);
+    return true;
+  }
+
+  if (!hasLocalRecord || localHashNow !== rec.localHash) {
+    delete state.scopes[scope];
+    writeSyncState(state, true);
+    return true;
+  }
+
+  if (rec.pendingRemote) {
+    if (stateChanged) writeSyncState(state, false);
+    return false;
+  }
+
+  const confirmedAge = Date.now() - (rec.confirmedAt ?? rec.updatedAt);
+  if (rec.baseRemoteHash !== null && remoteHash === rec.baseRemoteHash) {
+    if (confirmedAge < REMOTE_PROPAGATION_WINDOW_MS) {
+      if (stateChanged) writeSyncState(state, false);
+      return false;
+    }
+  }
+
+  delete state.scopes[scope];
+  stateChanged = true;
+  emitEvent = true;
+  if (stateChanged) writeSyncState(state, emitEvent);
+  return true;
+}
+
+export async function fetchPortfolioData(): Promise<FullPortfolioData | null> {
+  if (inFlightFetch) return inFlightFetch;
+
+  const startEpoch = localMutationEpoch;
+  inFlightFetch = (async () => {
+    try {
+      const res = await fetch("/api/portfolio", { cache: "no-store" });
+      if (res.ok) {
+        const data = (await res.json()) as FullPortfolioData;
+        if (localMutationEpoch === startEpoch) {
+          inMemoryCache = data;
+        }
+        return data;
+      }
+    } catch {
+      /* try static file fallback */
+    }
+
+    try {
+      const res = await fetch("/data/portfolio.json", { cache: "no-store" });
+      if (res.ok) {
+        const data = (await res.json()) as FullPortfolioData;
+        if (localMutationEpoch === startEpoch) {
+          inMemoryCache = data;
+        }
+        return data;
+      }
+    } catch {
+      /* fallback to local defaults */
+    }
+
+    return inMemoryCache;
+  })().finally(() => {
+    inFlightFetch = null;
+  });
+
+  return inFlightFetch;
+}
+
+export async function savePortfolioData(
+  partial: Partial<FullPortfolioData>,
+): Promise<SavePortfolioResult> {
+  const sentHashes = recordPendingMutations(partial);
+  const immediatePayload = buildPortfolioPayload(partial);
+  inMemoryCache = immediatePayload;
+
+  let localSaved = true;
+  let localError: string | undefined;
+
   if (typeof window !== "undefined") {
-    (Object.keys(updated) as Array<keyof FullPortfolioData>).forEach((key) => {
-      if (SECTION_ORDER.includes(key as SectionKey)) {
+    for (const key of SECTION_ORDER) {
+      if (key in partial || !hasStoredSection(key)) {
         try {
-          window.localStorage.setItem(storageKey(key as SectionKey), JSON.stringify(updated[key as SectionKey]));
-        } catch {
-          /* ignore */
+          window.localStorage.setItem(storageKey(key), JSON.stringify(immediatePayload[key]));
+        } catch (err) {
+          localSaved = false;
+          localError =
+            err instanceof Error
+              ? err.message
+              : "Browser storage quota exceeded; could not save locally.";
         }
       }
-    });
+    }
   }
 
-  try {
-    await fetch("/api/portfolio", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(updated),
-    });
-  } catch {
-    /* static host without POST endpoint — local cache still persists */
+  const queued = saveQueue.then(async (): Promise<SavePortfolioResult> => {
+    const payload = buildPortfolioPayload(partial);
+    inMemoryCache = payload;
+
+    try {
+      const res = await fetch("/api/portfolio", {
+        method: "POST",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        let errorMsg = `Remote save failed (${res.status}).`;
+        try {
+          const errBody = (await res.json()) as { error?: string; githubError?: string };
+          if (errBody.githubError || errBody.error) {
+            errorMsg = errBody.githubError ?? errBody.error ?? errorMsg;
+          }
+        } catch {
+          /* ignore non-json error response */
+        }
+        finalizeRemoteSyncResult(sentHashes, false, errorMsg);
+        const finalError = localError ?? errorMsg;
+        return {
+          ok: localSaved,
+          localSaved,
+          remotePersisted: false,
+          ...(finalError ? { error: finalError } : {}),
+        };
+      }
+
+      const body = (await res.json()) as {
+        success?: boolean;
+        remotePersisted?: boolean;
+        githubError?: string;
+        reason?: string;
+      };
+      const remotePersisted =
+        body.remotePersisted !== undefined ? Boolean(body.remotePersisted) : Boolean(body.success);
+      const remoteError = !remotePersisted
+        ? (body.githubError ??
+          (body.reason === "github-not-configured"
+            ? "Server storage is read-only without GitHub token; saved in this browser only."
+            : "Server could not persist remotely; saved in this browser only."))
+        : undefined;
+
+      finalizeRemoteSyncResult(sentHashes, remotePersisted, remoteError);
+      const finalError = localError ?? remoteError;
+      return {
+        ok: localSaved || remotePersisted,
+        localSaved,
+        remotePersisted,
+        ...(finalError ? { error: finalError } : {}),
+      };
+    } catch {
+      const offlineMsg = "Network error reaching /api/portfolio; saved in this browser only.";
+      finalizeRemoteSyncResult(sentHashes, false, offlineMsg);
+      const finalError = localError ?? offlineMsg;
+      return {
+        ok: localSaved,
+        localSaved,
+        remotePersisted: false,
+        ...(finalError ? { error: finalError } : {}),
+      };
+    }
+  });
+
+  saveQueue = queued.catch(() => ({
+    ok: localSaved,
+    localSaved,
+    remotePersisted: false,
+    ...(localError ? { error: localError } : {}),
+  }));
+
+  return queued;
+}
+
+/**
+ * Re-pushes current local portfolio state to /api/portfolio when pending changes exist.
+ */
+export async function syncPendingPortfolioChanges(): Promise<SavePortfolioResult> {
+  const summary = getPortfolioSyncSummary();
+  const partial: Partial<FullPortfolioData> = {};
+  const ownerStored = readStoredOwnerFields();
+
+  for (const scope of summary.pendingScopes) {
+    if (scope === "about") {
+      partial.about = ownerStored.about;
+    } else if (scope === "socials") {
+      partial.socials = ownerStored.socials;
+    } else {
+      partial[scope] = readCollection(scope);
+    }
   }
+
+  return savePortfolioData(partial);
 }
