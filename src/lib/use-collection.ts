@@ -2,8 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import {
   COLLECTION_CHANGE_EVENT,
   DEFAULT_ITEMS,
+  clearPortfolioSyncScope,
   fetchPortfolioData,
   savePortfolioData,
+  shouldAcceptRemoteScope,
+  type SavePortfolioResult,
   newId,
   readCollection,
   storageKey,
@@ -36,12 +39,18 @@ export function useCollection(section: SectionKey) {
       if (cancelled) return;
       if (remoteData && Array.isArray(remoteData[section])) {
         const key = storageKey(section);
-        setItems(remoteData[section]);
-        try {
-          window.localStorage.setItem(key, JSON.stringify(remoteData[section]));
-          window.dispatchEvent(new Event(COLLECTION_CHANGE_EVENT));
-        } catch {
-          /* ignore */
+        const hasLocal = typeof window !== "undefined" && window.localStorage.getItem(key) !== null;
+        const currentLocal = readCollection(section);
+        if (shouldAcceptRemoteScope(section, remoteData[section], currentLocal, hasLocal)) {
+          setItems(remoteData[section]);
+          try {
+            window.localStorage.setItem(key, JSON.stringify(remoteData[section]));
+            window.dispatchEvent(new Event(COLLECTION_CHANGE_EVENT));
+          } catch {
+            /* ignore */
+          }
+        } else {
+          setItems(currentLocal);
         }
       }
       setHydrated(true);
@@ -59,18 +68,19 @@ export function useCollection(section: SectionKey) {
   }, [section]);
 
   const persist = useCallback(
-    (next: PortfolioItem[]) => {
+    (next: PortfolioItem[]): Promise<SavePortfolioResult> => {
       setItems(next);
       try {
         window.localStorage.setItem(storageKey(section), JSON.stringify(next));
       } catch {
         /* storage full or blocked — keep in-memory state */
       }
-      // Save remotely to data/portfolio.json via API
-      savePortfolioData({ [section]: next });
+      // Save remotely to data/portfolio.json via API and update sync tracking
+      const saveResult = savePortfolioData({ [section]: next });
 
       // Notify derived views in this tab
       window.dispatchEvent(new Event(COLLECTION_CHANGE_EVENT));
+      return saveResult;
     },
     [section],
   );
@@ -91,7 +101,8 @@ export function useCollection(section: SectionKey) {
     [items, persist],
   );
 
-  const reset = useCallback(async () => {
+  const reset = useCallback(async (): Promise<SavePortfolioResult> => {
+    clearPortfolioSyncScope(section);
     try {
       window.localStorage.removeItem(storageKey(section));
     } catch {
@@ -103,7 +114,7 @@ export function useCollection(section: SectionKey) {
         ? remoteData[section]
         : DEFAULT_ITEMS[section];
 
-    persist(defaults);
+    return persist(defaults);
   }, [persist, section]);
 
   return { items, hydrated, addItem, updateItem, removeItem, reset };
