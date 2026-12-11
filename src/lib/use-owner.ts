@@ -1,8 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
-import { fetchPortfolioData, savePortfolioData, type SocialLink } from "./portfolio";
+import {
+  fetchPortfolioData,
+  savePortfolioData,
+  shouldAcceptRemoteScope,
+  type SavePortfolioResult,
+  type SocialLink,
+} from "./portfolio";
 import {
   EMPTY_CONTENT,
   OWNER_CHANGE_EVENT,
+  OWNER_CONTENT_KEY,
   OWNER_PASSCODE,
   readOwnerContent,
   readOwnerSession,
@@ -34,10 +41,28 @@ export function useOwner() {
     fetchPortfolioData().then((remote) => {
       if (cancelled || !remote) return;
       const current = readOwnerContent();
+      const hasOwnerRecord =
+        typeof window !== "undefined" && window.localStorage.getItem(OWNER_CONTENT_KEY) !== null;
+      const remoteAbout = remote.about ?? null;
+      const remoteSocials = remote.socials ?? null;
+      const acceptAbout = shouldAcceptRemoteScope(
+        "about",
+        remoteAbout,
+        current.about,
+        hasOwnerRecord,
+      );
+      const acceptSocials = shouldAcceptRemoteScope(
+        "socials",
+        remoteSocials,
+        current.socials,
+        hasOwnerRecord,
+      );
+      if (!acceptAbout && !acceptSocials) return;
+
       const nextContent: OwnerContent = {
         ...current,
-        about: remote.about !== undefined ? remote.about : current.about,
-        socials: remote.socials !== undefined ? remote.socials : current.socials,
+        about: acceptAbout && remote.about !== undefined ? remote.about : current.about,
+        socials: acceptSocials && remote.socials !== undefined ? remote.socials : current.socials,
       };
       writeOwnerContent(nextContent);
       setContent(nextContent);
@@ -60,10 +85,10 @@ export function useOwner() {
 
   const signOut = useCallback(() => setOwnerSession(false), []);
 
-  const saveAbout = useCallback((paragraphs: string[] | null) => {
+  const saveAbout = useCallback((paragraphs: string[] | null): Promise<SavePortfolioResult> => {
     const updated = { ...readOwnerContent(), about: paragraphs };
     writeOwnerContent(updated);
-    savePortfolioData({ about: paragraphs });
+    return savePortfolioData({ about: paragraphs });
   }, []);
 
   const saveFile = useCallback((kind: "resume" | "cv", file: StoredFile | null) => {
@@ -71,10 +96,10 @@ export function useOwner() {
   }, []);
 
   /** Owner-only: replace the "Connect with Me" list (null restores defaults). */
-  const saveSocials = useCallback((socials: SocialLink[] | null) => {
+  const saveSocials = useCallback((socials: SocialLink[] | null): Promise<SavePortfolioResult> => {
     const updated = { ...readOwnerContent(), socials };
     writeOwnerContent(updated);
-    savePortfolioData({ socials });
+    return savePortfolioData({ socials });
   }, []);
 
   return { hydrated, isOwner, content, signIn, signOut, saveAbout, saveFile, saveSocials };
