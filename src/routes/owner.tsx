@@ -319,12 +319,17 @@ function OwnerOverview({
   socialsCount: number;
   onSelectTab: (tab: OwnerTab) => void;
 }) {
-  const projects = useCollection("projects").items.length;
-  const skills = useCollection("skills").items.length;
-  const achievements = useCollection("achievements").items.length;
-  const certificates = useCollection("certificates").items.length;
-  const notes = useCollection("notes").items.length;
-  const blog = useCollection("blog").items.length;
+  const projects = useCollection("projects").items;
+  const skills = useCollection("skills").items;
+  const achievements = useCollection("achievements").items;
+  const certificates = useCollection("certificates").items;
+  const notes = useCollection("notes").items;
+  const blog = useCollection("blog").items;
+
+  const sectionHint = (items: typeof projects, baseHint: string) => {
+    const pinned = items.filter((i) => Boolean(i.pinned)).length;
+    return pinned > 0 ? `${pinned} pinned · ${baseHint}` : baseHint;
+  };
 
   const summaryCards: Array<{ tab: OwnerTab; label: string; value: string; hint: string }> = [
     { tab: "about", label: "About Copy", value: `${aboutCount} paras`, hint: "Edit bio text" },
@@ -335,12 +340,42 @@ function OwnerOverview({
       hint: cvFile ? formatBytes(cvFile.size) : "public/cv/ fallback",
     },
     { tab: "socials", label: "Social Links", value: `${socialsCount}`, hint: "Connect platforms" },
-    { tab: "projects", label: "Projects", value: `${projects}`, hint: "Manage builds" },
-    { tab: "skills", label: "Skills & stack", value: `${skills}`, hint: "Capability blocks" },
-    { tab: "achievements", label: "Achievements", value: `${achievements}`, hint: "Milestones" },
-    { tab: "certificates", label: "Certificates", value: `${certificates}`, hint: "With PDFs" },
-    { tab: "notes", label: "Notes", value: `${notes}`, hint: "Study refs" },
-    { tab: "blog", label: "Blog", value: `${blog}`, hint: "Articles" },
+    {
+      tab: "projects",
+      label: "Projects",
+      value: `${projects.length}`,
+      hint: sectionHint(projects, "Manage builds"),
+    },
+    {
+      tab: "skills",
+      label: "Skills & stack",
+      value: `${skills.length}`,
+      hint: sectionHint(skills, "Capability blocks"),
+    },
+    {
+      tab: "achievements",
+      label: "Achievements",
+      value: `${achievements.length}`,
+      hint: sectionHint(achievements, "Milestones"),
+    },
+    {
+      tab: "certificates",
+      label: "Certificates",
+      value: `${certificates.length}`,
+      hint: sectionHint(certificates, "With PDFs"),
+    },
+    {
+      tab: "notes",
+      label: "Notes",
+      value: `${notes.length}`,
+      hint: sectionHint(notes, "Study refs"),
+    },
+    {
+      tab: "blog",
+      label: "Blog",
+      value: `${blog.length}`,
+      hint: sectionHint(blog, "Articles"),
+    },
   ];
 
   return (
