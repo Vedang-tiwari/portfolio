@@ -15,6 +15,37 @@ export default async function handler(req, res) {
 
   if (req.method === "GET") {
     try {
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+      const token = process.env.GITHUB_TOKEN;
+      const owner = process.env.GITHUB_REPO_OWNER;
+      const repo = process.env.GITHUB_REPO_NAME;
+      const branch = process.env.GITHUB_BRANCH || "main";
+
+      if (token && owner && repo) {
+        try {
+          const ghUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data/portfolio.json?ref=${branch}`;
+          const ghRes = await fetch(ghUrl, {
+            cache: "no-store",
+            signal: AbortSignal.timeout(5000),
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: "application/vnd.github.raw+json",
+            },
+          });
+          if (ghRes.ok) {
+            const parsed = await ghRes.json();
+            if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+              return res.status(200).json(parsed);
+            }
+          }
+        } catch (ghReadErr) {
+          console.warn(
+            "[GitHub API] Failed to read fresh portfolio.json, using bundled file:",
+            ghReadErr,
+          );
+        }
+      }
+
       if (fs.existsSync(DATA_PATH)) {
         const content = fs.readFileSync(DATA_PATH, "utf-8");
         return res.status(200).json(JSON.parse(content));
@@ -37,80 +68,147 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: "Invalid payload" });
       }
 
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+      const serialized = JSON.stringify(payload, null, 2);
+      let persistedToDisk = false;
+      let persistedToGitHub = false;
+      let githubError = null;
+
       try {
         const dataDir = path.dirname(DATA_PATH);
         if (!fs.existsSync(dataDir)) {
           fs.mkdirSync(dataDir, { recursive: true });
         }
-        fs.writeFileSync(DATA_PATH, JSON.stringify(payload, null, 2), "utf-8");
+        fs.writeFileSync(DATA_PATH, serialized, "utf-8");
 
         const publicDataPath = path.resolve(process.cwd(), "public", "data", "portfolio.json");
         if (fs.existsSync(path.dirname(publicDataPath))) {
-          fs.writeFileSync(publicDataPath, JSON.stringify(payload, null, 2), "utf-8");
+          fs.writeFileSync(publicDataPath, serialized, "utf-8");
         }
+        persistedToDisk = true;
       } catch (writeErr) {
         // In read-only serverless environments (e.g. Vercel deployment), disk writes fail.
-        // We catch this gracefully so local browser state still handles persistence.
+        // Surface persistedToDisk=false so the client knows whether remote sync succeeded.
         console.warn("Could not write portfolio.json to disk (read-only filesystem):", writeErr);
       }
 
       // --- GitHub API Integration for Vercel Persistence ---
-      if (process.env.GITHUB_TOKEN && process.env.GITHUB_REPO_OWNER && process.env.GITHUB_REPO_NAME) {
+      const hasGitHubConfig = Boolean(
+        process.env.GITHUB_TOKEN && process.env.GITHUB_REPO_OWNER && process.env.GITHUB_REPO_NAME,
+      );
+      if (hasGitHubConfig) {
         try {
           const token = process.env.GITHUB_TOKEN;
           const owner = process.env.GITHUB_REPO_OWNER;
           const repo = process.env.GITHUB_REPO_NAME;
           const branch = process.env.GITHUB_BRANCH || "main";
-          
+
           const filesToUpdate = ["data/portfolio.json", "public/data/portfolio.json"];
-          
-          for (const filePath of filesToUpdate) {
-            // 1. Get current file SHA
+          const contentEncoded = Buffer.from(serialized).toString("base64");
+          let allCommitted = true;
+
+          const commitFile = async (filePath) => {
             const fileUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?ref=${branch}`;
-            const getRes = await fetch(fileUrl, {
-              headers: {
-                Authorization: `Bearer ${token}`,
-                Accept: "application/vnd.github.v3+json",
-              },
-            });
-
-            let sha;
-            if (getRes.ok) {
+            const fetchSha = async () => {
+              const getRes = await fetch(fileUrl, {
+                cache: "no-store",
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  Accept: "application/vnd.github.v3+json",
+                },
+              });
+              if (!getRes.ok) return undefined;
               const fileData = await getRes.json();
-              sha = fileData.sha;
-            }
+              return fileData.sha;
+            };
 
-            // 2. Commit new file content
-            const contentEncoded = Buffer.from(JSON.stringify(payload, null, 2)).toString("base64");
-            const putRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`, {
-              method: "PUT",
-              headers: {
-                Authorization: `Bearer ${token}`,
-                Accept: "application/vnd.github.v3+json",
-                "Content-Type": "application/json",
+            let sha = await fetchSha();
+            let putRes = await fetch(
+              `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`,
+              {
+                method: "PUT",
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  Accept: "application/vnd.github.v3+json",
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  message: `chore: update ${filePath} via owner section`,
+                  content: contentEncoded,
+                  sha,
+                  branch,
+                }),
               },
-              body: JSON.stringify({
-                message: `chore: update ${filePath} via owner section`,
-                content: contentEncoded,
-                sha: sha,
-                branch: branch,
-              }),
-            });
+            );
+
+            // Retry once on 409/422 SHA race
+            if (putRes.status === 409 || putRes.status === 422) {
+              sha = await fetchSha();
+              putRes = await fetch(
+                `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`,
+                {
+                  method: "PUT",
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                    Accept: "application/vnd.github.v3+json",
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({
+                    message: `chore: update ${filePath} via owner section`,
+                    content: contentEncoded,
+                    sha,
+                    branch,
+                  }),
+                },
+              );
+            }
 
             if (!putRes.ok) {
               const errText = await putRes.text();
               console.error(`[GitHub API] Failed to commit ${filePath}:`, errText);
-            } else {
-              console.log(`[GitHub API] Successfully committed ${filePath}`);
+              return `GitHub commit failed for ${filePath} (${putRes.status})`;
+            }
+            console.log(`[GitHub API] Successfully committed ${filePath}`);
+            return null;
+          };
+
+          for (const filePath of filesToUpdate) {
+            const err = await commitFile(filePath);
+            if (err) {
+              allCommitted = false;
+              githubError = err;
             }
           }
+
+          persistedToGitHub = allCommitted;
         } catch (githubErr) {
           console.error("[GitHub API] Error:", githubErr);
+          githubError = githubErr instanceof Error ? githubErr.message : "GitHub API error";
         }
       }
       // ----------------------------------------------------
 
-      return res.status(200).json({ success: true, data: payload });
+      const remotePersisted = persistedToDisk || persistedToGitHub;
+      if (hasGitHubConfig && !remotePersisted) {
+        return res.status(502).json({
+          success: false,
+          persistedToDisk,
+          persistedToGitHub,
+          remotePersisted: false,
+          error: githubError || "Failed to persist portfolio data to GitHub repository",
+          githubError: githubError || "Failed to persist portfolio data to GitHub repository",
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        persistedToDisk,
+        persistedToGitHub,
+        remotePersisted,
+        ...(persistedToDisk || hasGitHubConfig ? {} : { reason: "github-not-configured" }),
+        ...(githubError ? { githubError } : {}),
+        data: payload,
+      });
     } catch (err) {
       return res.status(500).json({ error: "Failed to save portfolio data" });
     }
