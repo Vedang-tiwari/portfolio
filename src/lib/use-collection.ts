@@ -101,6 +101,22 @@ export function useCollection(section: SectionKey) {
     [items, persist],
   );
 
+  const togglePin = useCallback(
+    (id: string) =>
+      persist(
+        items.map((item) => {
+          if (item.id !== id) return item;
+          if (item.pinned) {
+            const copy = { ...item };
+            delete copy.pinned;
+            return copy;
+          }
+          return { ...item, pinned: true };
+        }),
+      ),
+    [items, persist],
+  );
+
   const reset = useCallback(async (): Promise<SavePortfolioResult> => {
     clearPortfolioSyncScope(section);
     try {
@@ -117,5 +133,5 @@ export function useCollection(section: SectionKey) {
     return persist(defaults);
   }, [persist, section]);
 
-  return { items, hydrated, addItem, updateItem, removeItem, reset };
+  return { items, hydrated, addItem, updateItem, removeItem, togglePin, reset };
 }
