@@ -1,6 +1,13 @@
 {
   "projects": [
     {
+      "title": "Cost Guard",
+      "meta": "Python · FastAPI · SQLAlchemy · PostgreSQL · pgvector · Redis · React · TypeScript · Tailwind CSS · Prometheus · Grafana",
+      "description": "Cost Guard is a full-stack intelligent LLM gateway and FinOps platform built with FastAPI, PostgreSQL (pgvector), and React/TypeScript that reduces LLM API costs across OpenAI, Anthropic, Google Gemini, and Ollama without sacrificing output quality. It routes prompts based on task complexity, serves repeated queries via tenant-isolated semantic caching, compresses input filler tokens, enforces automated quality gates with premium-model fallback and hard spending budgets, and provides an interactive API Playground, benchmark suite, and Prometheus/Grafana observability stack.",
+      "url": "https://github.com/Vedang-tiwari/Cost-Guard",
+      "id": "mxis1acm-rx1pj"
+    },
+    {
       "id": "p1",
       "title": "Neural Sequence Lab",
       "meta": "Numpy  ·  Pandas  ·  Scikit-Learn  ·  Matplotlib  ·  Seaborn  ·  Tensorflow  ·  Streamlit  ·  Jupyter",
