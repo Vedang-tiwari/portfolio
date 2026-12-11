@@ -1,6 +1,27 @@
 {
   "projects": [
     {
+      "title": "Chaos Probe",
+      "meta": "Python 3.12  ·  FastAPI  ·  Pydantic  ·  SQLAlchemy  ·  Alembic  ·  PostgreSQL  ·  Docker  ·  Linux tc/netem  ·  Prometh",
+      "description": "Chaos Probe is a controlled fault-injection and resilience-testing platform for containerized microservices. Built with FastAPI and the Docker SDK, it systematically injects infrastructure, network, and application-level failures into isolated target services, monitors live health and latency across baseline, injection, and recovery windows, enforces automated safety guardrails and guaranteed rollbacks, and produces deterministic 0–100 resilience scores alongside actionable reports and Prometheus/Grafana observability.",
+      "url": "https://github.com/Vedang-tiwari/Chaos-Probe",
+      "id": "mxisuq4i-vf9d4"
+    },
+    {
+      "title": "Citation RAG",
+      "meta": "Python · FastAPI · Uvicorn · Pydantic · PyMuPDF · python-docx · HTTPX · pytest · Docker",
+      "description": "Citation RAG is a Python/FastAPI project that ingests PDF, TXT, and DOCX documents, extracts and chunks their text, and preserves page-level metadata for traceable citations. It provides REST APIs for uploading, listing, retrieving, and deleting documents, with Pydantic validation, secure file handling, duplicate detection, Docker support, and an automated test suite. The project is currently in its document-ingestion foundation phase, with RAG retrieval and answer generation planned next.",
+      "url": "https://github.com/Vedang-tiwari/citation-rag",
+      "id": "mxisjqn4-h3qrl"
+    },
+    {
+      "title": "Autonomous Job Scout",
+      "meta": "Python · FastAPI · FastMCP · SQLite · Pydantic · Playwright · Vanilla JavaScript · Rich · Click · APScheduler · HTTPX ·",
+      "description": "An AI-powered job search and application assistant that finds and ranks relevant jobs, tailors resumes to each role, and helps automate applications through a web dashboard, CLI, or MCP server—with human review for challenges like CAPTCHAs and verification.",
+      "url": "https://github.com/Vedang-tiwari/MCP-Model-Context-Protocol",
+      "id": "mxisf3h7-hwitc"
+    },
+    {
       "title": "Cost Guard",
       "meta": "Python · FastAPI · SQLAlchemy · PostgreSQL · pgvector · Redis · React · TypeScript · Tailwind CSS · Prometheus · Grafana",
       "description": "Cost Guard is a full-stack intelligent LLM gateway and FinOps platform built with FastAPI, PostgreSQL (pgvector), and React/TypeScript that reduces LLM API costs across OpenAI, Anthropic, Google Gemini, and Ollama without sacrificing output quality. It routes prompts based on task complexity, serves repeated queries via tenant-isolated semantic caching, compresses input filler tokens, enforces automated quality gates with premium-model fallback and hard spending budgets, and provides an interactive API Playground, benchmark suite, and Prometheus/Grafana observability stack.",
