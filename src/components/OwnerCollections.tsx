@@ -1,4 +1,4 @@
-import { FileUp, Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
+import { FileUp, Pencil, Pin, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { fileToStored, formatBytes } from "@/lib/owner";
@@ -111,13 +111,14 @@ export function OwnerCollections({
 
 function SectionManager({ section }: { section: SectionKey }) {
   const meta = SECTIONS[section];
-  const { items, addItem, updateItem, removeItem, reset } = useCollection(section);
+  const { items, addItem, updateItem, removeItem, togglePin, reset } = useCollection(section);
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [itemMeta, setItemMeta] = useState("");
   const [description, setDescription] = useState("");
   const [url, setUrl] = useState("");
+  const [pinned, setPinned] = useState(false);
   const [attachment, setAttachment] = useState<{
     name: string;
     dataUrl: string;
@@ -129,6 +130,7 @@ function SectionManager({ section }: { section: SectionKey }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   /** item id to delete, "reset" for restore-defaults, null when idle */
   const [pending, setPending] = useState<string | null>(null);
+  const pinnedCount = items.filter((item) => Boolean(item.pinned)).length;
 
   function resetForm() {
     setEditingId(null);
@@ -136,6 +138,7 @@ function SectionManager({ section }: { section: SectionKey }) {
     setItemMeta("");
     setDescription("");
     setUrl("");
+    setPinned(false);
     setAttachment(null);
     setFormError("");
     setFormOpen(false);
@@ -147,10 +150,29 @@ function SectionManager({ section }: { section: SectionKey }) {
     setItemMeta(item.meta);
     setDescription(item.description);
     setUrl(item.url ?? "");
+    setPinned(Boolean(item.pinned));
     setAttachment(item.attachment ?? null);
     setFormError("");
     setStatusMsg("");
     setFormOpen(true);
+  }
+
+  async function handleTogglePin(item: PortfolioItem) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const willPin = !item.pinned;
+      const result = await togglePin(item.id);
+      const verb = willPin ? "Pinned" : "Unpinned";
+      const preposition = willPin ? "to Home" : "from Home";
+      setStatusMsg(
+        result.remotePersisted
+          ? `${verb} “${item.title}” ${preposition}.`
+          : `${verb} “${item.title}” ${preposition} (${result.error ?? "preserved in browser only"}).`,
+      );
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function submit(e: React.FormEvent) {
@@ -161,6 +183,7 @@ function SectionManager({ section }: { section: SectionKey }) {
       title: title.trim(),
       meta: itemMeta.trim() || meta.metaLabel,
       description: description.trim(),
+      ...(pinned ? { pinned: true } : {}),
       ...(url.trim() ? { url: url.trim() } : {}),
       ...(attachment ? { attachment } : {}),
     };
@@ -196,6 +219,9 @@ function SectionManager({ section }: { section: SectionKey }) {
           <h3 className="font-sans text-lg font-bold text-[#f4f4f0]">{meta.title}</h3>
           <p className="mt-1 font-mono text-xs text-[#aaa99f]">
             {items.length} {items.length === 1 ? "entry" : "entries"}
+            {pinnedCount > 0 && (
+              <span className="ml-2 text-[#b7ff5a]">· {pinnedCount} pinned to Home</span>
+            )}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -358,6 +384,18 @@ function SectionManager({ section }: { section: SectionKey }) {
               />
             </label>
           )}
+          <label className="flex cursor-pointer items-center gap-2.5 border border-[#3b3b3b] bg-[#101010] px-3 py-2.5 sm:col-span-2">
+            <input
+              type="checkbox"
+              checked={pinned}
+              onChange={(e) => setPinned(e.target.checked)}
+              className="h-4 w-4 accent-[#b7ff5a]"
+            />
+            <span className="font-mono text-xs uppercase tracking-[0.1em] text-[#f4f4f0]">
+              Pin to Home section
+            </span>
+            <span className="font-mono text-[11px] text-[#77766f]">(featured first on Home)</span>
+          </label>
           {formError && (
             <p role="alert" className="font-mono text-xs text-[#ff5c65] sm:col-span-2">
               {formError}
@@ -389,6 +427,12 @@ function SectionManager({ section }: { section: SectionKey }) {
               <div className="min-w-0 flex-1">
                 <span className="font-sans text-sm font-semibold text-[#f4f4f0]">{item.title}</span>{" "}
                 <span className="font-mono text-xs text-[#b7ff5a]">{item.meta}</span>
+                {item.pinned && (
+                  <span className="ml-2 inline-flex items-center gap-1 border border-[#b7ff5a]/80 bg-[#b7ff5a]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#b7ff5a]">
+                    <Pin className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+                    PINNED
+                  </span>
+                )}
                 {item.attachment && (
                   <span className="ml-2 border border-[#7418e8] bg-[#7418e8]/20 px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#b685ff]">
                     FILE
@@ -400,7 +444,27 @@ function SectionManager({ section }: { section: SectionKey }) {
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleTogglePin(item)}
+                  aria-pressed={Boolean(item.pinned)}
+                  aria-label={
+                    item.pinned ? `Unpin ${item.title} from Home` : `Pin ${item.title} to Home`
+                  }
+                  className={`inline-flex min-h-[34px] items-center gap-1 border px-2.5 py-1 font-mono text-xs transition-colors disabled:opacity-50 ${
+                    item.pinned
+                      ? "border-[#b7ff5a] bg-[#b7ff5a]/15 font-bold text-[#b7ff5a]"
+                      : "border-[#3b3b3b] bg-[#171717] text-[#aaa99f] hover:border-[#b7ff5a] hover:text-[#b7ff5a]"
+                  }`}
+                >
+                  <Pin
+                    className={`h-3.5 w-3.5 ${item.pinned ? "fill-current" : ""}`}
+                    aria-hidden="true"
+                  />
+                  {item.pinned ? "Pinned" : "Pin"}
+                </button>
                 <button
                   type="button"
                   onClick={() => startEdit(item)}
