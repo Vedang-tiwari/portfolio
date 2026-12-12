@@ -173,13 +173,13 @@ export function CollectionItemsGrid({
           return (
             <li
               key={item.id}
-              className={`grid gap-6 border p-6 transition-all lg:grid-cols-[1.15fr_0.85fr] lg:items-center ${
+              className={`grid gap-6 border p-6 transition-all md:grid-cols-[1.05fr_0.95fr] md:items-center lg:grid-cols-[1.15fr_0.85fr] ${
                 isPurple
                   ? "border-[#7418e8] bg-[#171717] shadow-[4px_4px_0_0_#7418e8] hover:border-[#b7ff5a]"
                   : "border-[#3b3b3b] bg-[#171717] hover:border-[#b7ff5a] hover:shadow-[4px_4px_0_0_#b7ff5a]"
               }`}
             >
-              <div className="flex flex-col">
+              <div className="flex min-w-0 flex-col">
                 <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.14em]">
                   <div className="flex flex-wrap items-center gap-3">
                     <span
@@ -198,13 +198,13 @@ export function CollectionItemsGrid({
                     busy={pinBusyId === item.id}
                   />
                 </div>
-                <Heading className="mt-4 font-sans text-2xl font-bold leading-snug tracking-tight text-[#f4f4f0]">
+                <Heading className="mt-4 break-words font-sans text-2xl font-bold leading-snug tracking-tight text-[#f4f4f0]">
                   {item.title}
                 </Heading>
                 <div className="mt-3">
                   <TechTags meta={item.meta} accent={isPurple ? "purple" : "default"} />
                 </div>
-                <p className="mt-4 flex-1 whitespace-pre-line text-sm leading-relaxed text-[#aaa99f]">
+                <p className="mt-4 flex-1 break-words whitespace-pre-line text-sm leading-relaxed text-[#aaa99f]">
                   {item.description}
                 </p>
                 <div className="mt-6">
@@ -235,30 +235,30 @@ export function CollectionItemsGrid({
         return (
           <li
             key={item.id}
-            className={`group flex flex-col border border-[#3b3b3b] bg-[#171717] p-5 transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[#b7ff5a] hover:shadow-[3px_3px_0_0_#b7ff5a] ${topStripe}`}
+            className={`group flex min-w-0 flex-col border border-[#3b3b3b] bg-[#171717] p-5 transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[#b7ff5a] hover:shadow-[3px_3px_0_0_#b7ff5a] ${topStripe}`}
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               {section === "skills" ? (
                 <SkillLevelBadge level={item.meta} />
               ) : section === "achievements" ? (
-                <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#b7ff5a]">
+                <span className="inline-flex min-w-0 items-center gap-2 break-words font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#b7ff5a]">
                   <span
-                    className={`h-2 w-2 ${isHighlightedAchievement ? "bg-[#7418e8]" : "bg-[#b7ff5a]"}`}
+                    className={`h-2 w-2 shrink-0 ${isHighlightedAchievement ? "bg-[#7418e8]" : "bg-[#b7ff5a]"}`}
                     aria-hidden="true"
                   />
                   {item.meta}
                 </span>
               ) : section === "notes" ? (
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#b7ff5a]">
-                  <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="inline-flex min-w-0 items-center gap-1.5 break-words font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#b7ff5a]">
+                  <Terminal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   {item.meta}
                 </span>
               ) : (
-                <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#b685ff]">
+                <p className="min-w-0 break-words font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#b685ff]">
                   {item.meta}
                 </p>
               )}
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <PinBadgeOrButton
                   item={item}
                   onTogglePin={onTogglePin}
@@ -271,10 +271,10 @@ export function CollectionItemsGrid({
               </div>
             </div>
 
-            <Heading className="mt-3 font-sans text-lg font-bold leading-snug text-[#f4f4f0]">
+            <Heading className="mt-3 break-words font-sans text-lg font-bold leading-snug text-[#f4f4f0]">
               {item.title}
             </Heading>
-            <p className="mt-2.5 flex-1 whitespace-pre-line text-sm leading-relaxed text-[#aaa99f]">
+            <p className="mt-2.5 flex-1 break-words whitespace-pre-line text-sm leading-relaxed text-[#aaa99f]">
               {item.description}
             </p>
             {(hasAction || showEmptyActionPlaceholder) && (
