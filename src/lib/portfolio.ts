@@ -8,12 +8,71 @@
 
 export type SectionKey = "projects" | "skills" | "achievements" | "certificates" | "notes" | "blog";
 
+export type ProjectCategoryKey = "swe" | "fde" | "rag" | "fun";
+
+export interface ProjectCategoryMeta {
+  key: ProjectCategoryKey;
+  code: string;
+  shortLabel: string;
+  title: string;
+  subtitle: string;
+  blurb: string;
+  accent: "lime" | "purple";
+}
+
+export const PROJECT_CATEGORY_ORDER: ProjectCategoryKey[] = ["swe", "fde", "rag", "fun"];
+
+export const PROJECT_CATEGORIES: Record<ProjectCategoryKey, ProjectCategoryMeta> = {
+  swe: {
+    key: "swe",
+    code: "01",
+    shortLabel: "SWE",
+    title: "SWE Stack",
+    subtitle: "Software Engineer Stack",
+    blurb:
+      "End-to-end engineering builds — architecture, APIs, testing, CI/CD, and production deployment.",
+    accent: "lime",
+  },
+  fde: {
+    key: "fde",
+    code: "02",
+    shortLabel: "FDE",
+    title: "FDE Stack",
+    subtitle: "Forward Deployed Engineer Stack",
+    blurb:
+      "Applied enterprise AI systems embedded in operational workflows — customer ops, CRM, document pipelines, and incident response.",
+    accent: "purple",
+  },
+  rag: {
+    key: "rag",
+    code: "03",
+    shortLabel: "RAG",
+    title: "RAG Stack",
+    subtitle: "Retrieval-Augmented Generation Stack",
+    blurb:
+      "Citation-grounded retrieval systems, page-aware document ingestion, dual-stage evals, and adversarial RAG stress testing.",
+    accent: "lime",
+  },
+  fun: {
+    key: "fun",
+    code: "04",
+    shortLabel: "FUN",
+    title: "Project for Fun",
+    subtitle: "Experiments & Foundation Builds",
+    blurb:
+      "Standalone tools, infra prototypes, agent sandboxes, FinOps utilities, and foundational ML lab builds.",
+    accent: "purple",
+  },
+};
+
 export interface PortfolioItem {
   id: string;
   title: string;
   /** Short kicker: tech stack, issuer, date, tag... */
   meta: string;
   description: string;
+  /** Optional segregated track when section === "projects". */
+  category?: ProjectCategoryKey;
   /** Optional flag to pin/feature this entry inside Home section previews. */
   pinned?: boolean;
   /** Optional external link (repo, article, credential). */
@@ -407,10 +466,78 @@ export function sortWithPinnedFirst(items: readonly PortfolioItem[]): PortfolioI
   return [...pinned, ...unpinned];
 }
 
+const VALID_PROJECT_CATEGORIES = new Set<ProjectCategoryKey>(PROJECT_CATEGORY_ORDER);
+
+/**
+ * Resolves a project's segregated stack folder ("swe" | "fde" | "rag" | "fun").
+ * Honors explicit `item.category` first and falls back deterministically by title
+ * for legacy/cached items so existing browsers segregate properly immediately.
+ */
+export function resolveProjectCategory(item: PortfolioItem): ProjectCategoryKey {
+  if (item.category && VALID_PROJECT_CATEGORIES.has(item.category)) {
+    return item.category;
+  }
+
+  const titleLower = item.title.toLowerCase();
+  if (titleLower.includes("reconcile")) {
+    return "swe";
+  }
+  if (
+    titleLower.includes("customer operation") ||
+    titleLower.includes("sales intelligence") ||
+    titleLower.includes("crm copilot") ||
+    titleLower.includes("ai document processing") ||
+    (titleLower.includes("incident") && titleLower.includes("root-cause"))
+  ) {
+    return "fde";
+  }
+  if (
+    titleLower.includes("rag with citations") ||
+    titleLower.includes("break rag") ||
+    titleLower.includes("citation rag")
+  ) {
+    return "rag";
+  }
+
+  return "fun";
+}
+
+/**
+ * Groups project items into the 4 segregated sections in fixed stack order
+ * with pinned entries prioritized inside each group.
+ */
+export function groupProjectsByCategory(
+  items: readonly PortfolioItem[],
+): Array<{ meta: ProjectCategoryMeta; items: PortfolioItem[] }> {
+  const buckets: Record<ProjectCategoryKey, PortfolioItem[]> = {
+    swe: [],
+    fde: [],
+    rag: [],
+    fun: [],
+  };
+
+  for (const item of items) {
+    buckets[resolveProjectCategory(item)].push(item);
+  }
+
+  return PROJECT_CATEGORY_ORDER.map((key) => ({
+    meta: PROJECT_CATEGORIES[key],
+    items: sortWithPinnedFirst(buckets[key]),
+  }));
+}
+
 const PROJECT_ARCHITECTURE_RULES: ReadonlyArray<{
   match: (titleLower: string, descLower: string, metaLower: string) => boolean;
   stages: readonly [string, string, string];
 }> = [
+  {
+    match: (title) => title.includes("customer operation"),
+    stages: ["TICKET + RAG INGEST", "DRAFT + TEAM ROUTER", "HITL OPS ANALYTICS"],
+  },
+  {
+    match: (title) => title.includes("reconcile"),
+    stages: ["DOCS + ENTITY LINK", "ML ANOMALY + RULES", "HITL RECONCILE LOG"],
+  },
   {
     match: (title) => title.includes("document processing decision engine"),
     stages: ["TESSERACT + DEDUP", "CELERY RULE ENGINE", "HITL REVIEW QUEUE"],
