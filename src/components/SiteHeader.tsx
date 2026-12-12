@@ -44,12 +44,12 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="ml-auto hidden items-center gap-0.5 min-[1200px]:flex">
+        <nav aria-label="Primary" className="ml-auto hidden items-center gap-0.5 lg:flex">
           {NAV.map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className="whitespace-nowrap border-b-2 border-transparent px-2.5 py-2 font-mono text-xs uppercase tracking-[0.1em] text-[#aaa99f] transition-colors hover:bg-[#171717] hover:text-[#f4f4f0]"
+              className="whitespace-nowrap border-b-2 border-transparent px-1.5 py-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[#aaa99f] transition-colors hover:bg-[#171717] hover:text-[#f4f4f0] min-[1200px]:px-2.5 min-[1200px]:text-xs min-[1200px]:tracking-[0.1em]"
               activeProps={{
                 className: "!border-[#b7ff5a] bg-[#171717] font-semibold !text-[#b7ff5a]",
               }}
@@ -59,7 +59,7 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 min-[1200px]:ml-2">
+        <div className="ml-auto flex items-center gap-2 lg:ml-2">
           <div className="hidden shrink-0 sm:block">
             <CvButton size="sm" />
           </div>
@@ -69,7 +69,7 @@ export function SiteHeader() {
             aria-expanded={open}
             aria-controls="mobile-nav-drawer"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="flex h-11 w-11 items-center justify-center border border-[#3b3b3b] bg-[#171717] transition-colors hover:border-[#b7ff5a] min-[1200px]:hidden"
+            className="flex h-11 w-11 items-center justify-center border border-[#3b3b3b] bg-[#171717] transition-colors hover:border-[#b7ff5a] lg:hidden"
           >
             <span className="flex flex-col gap-[4px]">
               <span className="h-[2px] w-4 bg-[#b7ff5a]" />
@@ -84,7 +84,7 @@ export function SiteHeader() {
         <nav
           id="mobile-nav-drawer"
           aria-label="Mobile navigation"
-          className="pixel-grid border-t border-[#3b3b3b] px-5 py-4 min-[1200px]:hidden sm:px-8"
+          className="pixel-grid border-t border-[#3b3b3b] px-5 py-4 sm:px-8 lg:hidden"
         >
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {NAV.map((item) => (
