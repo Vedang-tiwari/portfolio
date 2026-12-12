@@ -280,13 +280,46 @@
   animation: pixel-rise 0.35s steps(6, end) both;
 }
 
+/* Sliding placeholder enter & overflow marquee (Owner Studio inputs) */
+@keyframes placeholder-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes placeholder-marquee {
+  0%,
+  12% {
+    transform: translateX(0);
+  }
+  88%,
+  100% {
+    transform: translateX(var(--slide-distance, 0px));
+  }
+}
+
+.animate-placeholder-slide {
+  animation: placeholder-slide-in 0.25s ease-out both;
+}
+
+.animate-placeholder-marquee {
+  animation: placeholder-marquee var(--slide-duration, 5s) linear 0.4s infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .animate-pixel-blink,
-  .animate-pixel-rise {
+  .animate-pixel-rise,
+  .animate-placeholder-slide,
+  .animate-placeholder-marquee {
     animation: none !important;
   }
 
