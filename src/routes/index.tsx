@@ -127,14 +127,14 @@ function Home() {
     <>
       {/* Hero / Identity Billboard */}
       <section className="relative border-b border-[#3b3b3b]">
-        <div className="mx-auto grid max-w-[1240px] gap-10 px-5 pb-16 pt-14 sm:px-8 sm:pb-20 sm:pt-20 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+        <div className="mx-auto grid max-w-[1240px] gap-10 px-5 pb-16 pt-14 sm:px-8 sm:pb-20 sm:pt-20 md:grid-cols-[1.15fr_0.85fr] md:items-center lg:grid-cols-[1.2fr_0.8fr]">
           <div className="min-w-0">
             <div className="inline-flex items-center gap-2 border border-[#3b3b3b] bg-[#171717] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#b7ff5a]">
               <span className="h-2 w-2 bg-[#b7ff5a]" aria-hidden="true" />
               {PROFILE.degree}
             </div>
 
-            <h1 className="mt-6 break-words font-display text-[1.35rem] uppercase leading-[1.32] text-[#f4f4f0] sm:text-4xl lg:text-[2.75rem]">
+            <h1 className="mt-6 break-words font-display text-[1.35rem] uppercase leading-[1.32] text-[#f4f4f0] sm:text-2xl md:text-[1.75rem] lg:text-[2.45rem] xl:text-[2.75rem]">
               {PROFILE.headline}
             </h1>
 
@@ -182,7 +182,7 @@ function Home() {
 
       {/* About & Live Telemetry */}
       <section id="about" className="mx-auto max-w-[1240px] scroll-mt-20 px-5 py-16 sm:px-8">
-        <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-start">
+        <div className="grid gap-10 md:grid-cols-[1.1fr_0.9fr] md:items-start lg:grid-cols-[1.1fr_1fr]">
           <div>
             <SectionIndex index="00" label="ENGINEERING PHILOSOPHY" />
             <h2 className="mt-4 font-display text-[1.25rem] uppercase text-[#f4f4f0] sm:text-3xl">
