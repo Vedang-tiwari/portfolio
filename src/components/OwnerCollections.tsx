@@ -10,10 +10,14 @@ import { fileToStored, formatBytes } from "@/lib/owner";
 import {
   getPortfolioSyncSummary,
   PORTFOLIO_SYNC_EVENT,
+  PROJECT_CATEGORIES,
+  PROJECT_CATEGORY_ORDER,
+  resolveProjectCategory,
   SECTION_ORDER,
   SECTIONS,
   syncPendingPortfolioChanges,
   type PortfolioItem,
+  type ProjectCategoryKey,
   type SavePortfolioResult,
   type SectionKey,
 } from "@/lib/portfolio";
@@ -218,13 +222,16 @@ const SECTION_PLACEHOLDERS: Record<
 function SectionManager({ section }: { section: SectionKey }) {
   const meta = SECTIONS[section];
   const placeholders = SECTION_PLACEHOLDERS[section];
-  const { items, addItem, updateItem, removeItem, togglePin, reset } = useCollection(section);
+  const { items, addItem, updateItem, removeItem, togglePin, updateCategory, reset } =
+    useCollection(section);
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [itemMeta, setItemMeta] = useState("");
   const [description, setDescription] = useState("");
   const [url, setUrl] = useState("");
+  const [category, setCategory] = useState<ProjectCategoryKey>("fun");
+  const [filterCategory, setFilterCategory] = useState<ProjectCategoryKey | "all">("all");
   const [pinned, setPinned] = useState(false);
   const [attachment, setAttachment] = useState<{
     name: string;
@@ -238,6 +245,10 @@ function SectionManager({ section }: { section: SectionKey }) {
   /** item id to delete, "reset" for restore-defaults, null when idle */
   const [pending, setPending] = useState<string | null>(null);
   const pinnedCount = items.filter((item) => Boolean(item.pinned)).length;
+  const visibleItems =
+    section === "projects" && filterCategory !== "all"
+      ? items.filter((item) => resolveProjectCategory(item) === filterCategory)
+      : items;
 
   function resetForm() {
     setEditingId(null);
@@ -245,6 +256,7 @@ function SectionManager({ section }: { section: SectionKey }) {
     setItemMeta("");
     setDescription("");
     setUrl("");
+    setCategory("fun");
     setPinned(false);
     setAttachment(null);
     setFormError("");
@@ -257,11 +269,28 @@ function SectionManager({ section }: { section: SectionKey }) {
     setItemMeta(item.meta);
     setDescription(item.description);
     setUrl(item.url ?? "");
+    setCategory(resolveProjectCategory(item));
     setPinned(Boolean(item.pinned));
     setAttachment(item.attachment ?? null);
     setFormError("");
     setStatusMsg("");
     setFormOpen(true);
+  }
+
+  async function handleCategoryChange(item: PortfolioItem, nextCategory: ProjectCategoryKey) {
+    if (busy || resolveProjectCategory(item) === nextCategory) return;
+    setBusy(true);
+    try {
+      const result = await updateCategory(item.id, nextCategory);
+      const targetLabel = PROJECT_CATEGORIES[nextCategory].title;
+      setStatusMsg(
+        result.remotePersisted
+          ? `Moved “${item.title}” to ${targetLabel}.`
+          : `Moved “${item.title}” to ${targetLabel} (${result.error ?? "preserved in browser only"}).`,
+      );
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function handleTogglePin(item: PortfolioItem) {
@@ -290,6 +319,7 @@ function SectionManager({ section }: { section: SectionKey }) {
       title: title.trim(),
       meta: itemMeta.trim() || meta.metaLabel,
       description: description.trim(),
+      ...(section === "projects" ? { category } : {}),
       ...(pinned ? { pinned: true } : {}),
       ...(url.trim() ? { url: url.trim() } : {}),
       ...(attachment ? { attachment } : {}),
@@ -388,6 +418,46 @@ function SectionManager({ section }: { section: SectionKey }) {
               className="w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm text-[#f4f4f0] focus-visible:border-[#b7ff5a]"
             />
           </label>
+          {section === "projects" && (
+            <div className="sm:col-span-2">
+              <span className="font-mono text-xs uppercase tracking-[0.1em] text-[#f4f4f0]">
+                Project Stack Section
+              </span>
+              <div
+                role="radiogroup"
+                aria-label="Project stack section"
+                className="mt-1.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4"
+              >
+                {PROJECT_CATEGORY_ORDER.map((catKey) => {
+                  const cat = PROJECT_CATEGORIES[catKey];
+                  const selected = category === catKey;
+                  return (
+                    <button
+                      key={catKey}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => setCategory(catKey)}
+                      className={`border px-3 py-2 text-left font-mono text-xs transition-colors ${
+                        selected
+                          ? cat.accent === "purple"
+                            ? "border-[#7418e8] bg-[#7418e8]/25 font-bold text-[#e7d6ff]"
+                            : "border-[#b7ff5a] bg-[#b7ff5a]/15 font-bold text-[#b7ff5a]"
+                          : "border-[#3b3b3b] bg-[#101010] text-[#aaa99f] hover:border-[#b7ff5a]"
+                      }`}
+                    >
+                      <span className="block text-[10px] uppercase tracking-[0.14em]">
+                        {cat.code} · {cat.shortLabel}
+                      </span>
+                      <span className="mt-0.5 block text-[11px] font-sans text-[#f4f4f0]">
+                        {cat.title}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           <label className="text-sm sm:col-span-2">
             <span className="flex items-center justify-between gap-2 font-mono text-xs uppercase tracking-[0.1em] text-[#f4f4f0]">
               <span>{meta.metaLabel}</span>
@@ -552,79 +622,160 @@ function SectionManager({ section }: { section: SectionKey }) {
         </form>
       )}
 
-      {items.length === 0 ? (
+      {section === "projects" && items.length > 0 && (
+        <div
+          role="tablist"
+          aria-label="Filter projects by section folder"
+          className="mt-5 flex flex-wrap gap-1.5 border border-[#3b3b3b] bg-[#080808] p-2"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filterCategory === "all"}
+            onClick={() => setFilterCategory("all")}
+            className={`min-h-[32px] border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors ${
+              filterCategory === "all"
+                ? "border-[#b7ff5a] bg-[#b7ff5a] font-bold text-[#080808]"
+                : "border-[#3b3b3b] bg-[#171717] text-[#aaa99f] hover:border-[#b7ff5a]"
+            }`}
+          >
+            All ({items.length})
+          </button>
+          {PROJECT_CATEGORY_ORDER.map((catKey) => {
+            const cat = PROJECT_CATEGORIES[catKey];
+            const count = items.filter((item) => resolveProjectCategory(item) === catKey).length;
+            const selected = filterCategory === catKey;
+            return (
+              <button
+                key={catKey}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setFilterCategory(catKey)}
+                className={`min-h-[32px] border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors ${
+                  selected
+                    ? cat.accent === "purple"
+                      ? "border-[#7418e8] bg-[#7418e8] font-bold text-[#f4f4f0]"
+                      : "border-[#b7ff5a] bg-[#b7ff5a] font-bold text-[#080808]"
+                    : "border-[#3b3b3b] bg-[#171717] text-[#aaa99f] hover:border-[#b7ff5a]"
+                }`}
+              >
+                {cat.title} ({count})
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {visibleItems.length === 0 ? (
         <p className="mt-5 border border-[#3b3b3b] bg-[#080808] p-4 text-sm text-[#aaa99f]">
-          Nothing here yet. Use &ldquo;Add {meta.itemNoun}&rdquo; to create the first entry.
+          {items.length === 0
+            ? `Nothing here yet. Use “Add ${meta.itemNoun}” to create the first entry.`
+            : "No projects in this stack folder yet."}
         </p>
       ) : (
         <ul className="mt-5 grid gap-2">
-          {items.map((item) => (
-            <li
-              key={item.id}
-              className="flex flex-wrap items-center justify-between gap-3 border border-[#3b3b3b] bg-[#101010] px-4 py-3"
-            >
-              <div className="min-w-0 flex-1 break-words">
-                <span className="font-sans text-sm font-semibold text-[#f4f4f0]">{item.title}</span>{" "}
-                <span className="font-mono text-xs text-[#b7ff5a]">{item.meta}</span>
-                {item.pinned && (
-                  <span className="ml-2 inline-flex items-center gap-1 border border-[#b7ff5a]/80 bg-[#b7ff5a]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#b7ff5a]">
-                    <Pin className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
-                    PINNED
-                  </span>
-                )}
-                {item.attachment && (
-                  <span className="ml-2 border border-[#7418e8] bg-[#7418e8]/20 px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#b685ff]">
-                    FILE
-                  </span>
-                )}
-                {!item.attachment && item.url && (
-                  <span className="ml-2 border border-[#3b3b3b] bg-[#080808] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#aaa99f]">
-                    LINK
-                  </span>
-                )}
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => handleTogglePin(item)}
-                  aria-pressed={Boolean(item.pinned)}
-                  aria-label={
-                    item.pinned ? `Unpin ${item.title} from Home` : `Pin ${item.title} to Home`
-                  }
-                  className={`inline-flex min-h-[34px] items-center gap-1 border px-2.5 py-1 font-mono text-xs transition-colors disabled:opacity-50 ${
-                    item.pinned
-                      ? "border-[#b7ff5a] bg-[#b7ff5a]/15 font-bold text-[#b7ff5a]"
-                      : "border-[#3b3b3b] bg-[#171717] text-[#aaa99f] hover:border-[#b7ff5a] hover:text-[#b7ff5a]"
-                  }`}
-                >
-                  <Pin
-                    className={`h-3.5 w-3.5 ${item.pinned ? "fill-current" : ""}`}
-                    aria-hidden="true"
-                  />
-                  {item.pinned ? "Pinned" : "Pin"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => startEdit(item)}
-                  aria-label={`Edit ${item.title}`}
-                  className="inline-flex min-h-[34px] items-center gap-1 border border-[#3b3b3b] bg-[#171717] px-2.5 py-1 font-mono text-xs text-[#aaa99f] transition-colors hover:border-[#b7ff5a] hover:text-[#b7ff5a]"
-                >
-                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPending(item.id)}
-                  aria-label={`Delete ${item.title}`}
-                  className="inline-flex min-h-[34px] items-center gap-1 border border-[#3b3b3b] bg-[#171717] px-2.5 py-1 font-mono text-xs text-[#aaa99f] transition-colors hover:border-[#ff5c65] hover:text-[#ff5c65]"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  Delete
-                </button>
-              </div>
-            </li>
-          ))}
+          {visibleItems.map((item) => {
+            const currentCat = section === "projects" ? resolveProjectCategory(item) : null;
+            const currentCatMeta = currentCat ? PROJECT_CATEGORIES[currentCat] : null;
+            return (
+              <li
+                key={item.id}
+                className="flex flex-wrap items-center justify-between gap-3 border border-[#3b3b3b] bg-[#101010] px-4 py-3"
+              >
+                <div className="min-w-0 flex-1 break-words">
+                  <span className="font-sans text-sm font-semibold text-[#f4f4f0]">
+                    {item.title}
+                  </span>{" "}
+                  <span className="font-mono text-xs text-[#b7ff5a]">{item.meta}</span>
+                  {currentCatMeta && (
+                    <span
+                      className={`ml-2 inline-flex items-center border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
+                        currentCatMeta.accent === "purple"
+                          ? "border-[#8c32ff]/80 bg-[#7418e8]/20 text-[#e7d6ff]"
+                          : "border-[#b7ff5a]/60 bg-[#b7ff5a]/10 text-[#b7ff5a]"
+                      }`}
+                    >
+                      {currentCatMeta.shortLabel}
+                    </span>
+                  )}
+                  {item.pinned && (
+                    <span className="ml-2 inline-flex items-center gap-1 border border-[#b7ff5a]/80 bg-[#b7ff5a]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#b7ff5a]">
+                      <Pin className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+                      PINNED
+                    </span>
+                  )}
+                  {item.attachment && (
+                    <span className="ml-2 border border-[#7418e8] bg-[#7418e8]/20 px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#b685ff]">
+                      FILE
+                    </span>
+                  )}
+                  {!item.attachment && item.url && (
+                    <span className="ml-2 border border-[#3b3b3b] bg-[#080808] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#aaa99f]">
+                      LINK
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {section === "projects" && currentCat && (
+                    <select
+                      aria-label={`Folder for ${item.title}`}
+                      disabled={busy}
+                      value={currentCat}
+                      onChange={(e) =>
+                        handleCategoryChange(item, e.target.value as ProjectCategoryKey)
+                      }
+                      className="min-h-[34px] border border-[#3b3b3b] bg-[#171717] px-2 py-1 font-mono text-xs text-[#f4f4f0] focus-visible:border-[#b7ff5a] disabled:opacity-50"
+                    >
+                      {PROJECT_CATEGORY_ORDER.map((catKey) => (
+                        <option key={catKey} value={catKey}>
+                          {PROJECT_CATEGORIES[catKey].title}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => handleTogglePin(item)}
+                    aria-pressed={Boolean(item.pinned)}
+                    aria-label={
+                      item.pinned ? `Unpin ${item.title} from Home` : `Pin ${item.title} to Home`
+                    }
+                    className={`inline-flex min-h-[34px] items-center gap-1 border px-2.5 py-1 font-mono text-xs transition-colors disabled:opacity-50 ${
+                      item.pinned
+                        ? "border-[#b7ff5a] bg-[#b7ff5a]/15 font-bold text-[#b7ff5a]"
+                        : "border-[#3b3b3b] bg-[#171717] text-[#aaa99f] hover:border-[#b7ff5a] hover:text-[#b7ff5a]"
+                    }`}
+                  >
+                    <Pin
+                      className={`h-3.5 w-3.5 ${item.pinned ? "fill-current" : ""}`}
+                      aria-hidden="true"
+                    />
+                    {item.pinned ? "Pinned" : "Pin"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => startEdit(item)}
+                    aria-label={`Edit ${item.title}`}
+                    className="inline-flex min-h-[34px] items-center gap-1 border border-[#3b3b3b] bg-[#171717] px-2.5 py-1 font-mono text-xs text-[#aaa99f] transition-colors hover:border-[#b7ff5a] hover:text-[#b7ff5a]"
+                  >
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPending(item.id)}
+                    aria-label={`Delete ${item.title}`}
+                    className="inline-flex min-h-[34px] items-center gap-1 border border-[#3b3b3b] bg-[#171717] px-2.5 py-1 font-mono text-xs text-[#aaa99f] transition-colors hover:border-[#ff5c65] hover:text-[#ff5c65]"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    Delete
+                  </button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
 
