@@ -139,6 +139,36 @@
   ],
   "skills": [
     {
+      "title": "C & C++",
+      "meta": "Core",
+      "description": "DSA & OOPS",
+      "id": "mxkie30o-po999"
+    },
+    {
+      "title": "LLM Orchestration & Observability",
+      "meta": "Working  ·  Ameture",
+      "description": "",
+      "id": "mxkicmfq-2ar7l"
+    },
+    {
+      "title": "Fast API",
+      "meta": "Core  ·  Production",
+      "description": "",
+      "id": "mxkibdxw-wzimc"
+    },
+    {
+      "title": "LLM Evals",
+      "meta": "Working",
+      "description": "",
+      "id": "mxki942p-rijmb"
+    },
+    {
+      "title": "Python",
+      "meta": "Strong  ·  Production",
+      "description": "",
+      "id": "mxki89mz-edawj"
+    },
+    {
       "id": "s1",
       "title": "Machine learning",
       "meta": "Core",
