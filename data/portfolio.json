@@ -1,28 +1,60 @@
 {
   "projects": [
     {
+      "title": "Document Decision Engine",
+      "meta": "React · TypeScript · Vite · Tailwind CSS · Python · FastAPI · Pydantic · PostgreSQL · SQLAlchemy · Alembic · Celery",
+      "description": "An AI-powered document automation platform that converts unstructured business documents into validated, structured data and actionable business decisions. It combines OCR, machine-learning-based classification, LLM-assisted extraction, deterministic business rules, duplicate detection, human-in-the-loop review, asynchronous processing, and auditable decision workflows.",
+      "url": "https://github.com/Vedang-tiwari/Document-Decision-Engine",
+      "id": "mxjxkfpf-n16f0"
+    },
+    {
+      "title": "AI Sales Intelligence & CRM Copilot",
+      "meta": "Python · FastAPI · PostgreSQL · Redis · React · TypeScript · Vite · Docker Compose · LLM API",
+      "description": "An integration-first AI platform that unifies CRM records, emails, meeting transcripts, calendars, and business documents into a searchable customer knowledge system. It helps sales teams understand customer history, summarize opportunities, identify risks, recommend follow-ups, and execute approved CRM actions.",
+      "url": "https://github.com/Vedang-tiwari/AI-Sales-Intelligence-CRM-copilot",
+      "id": "mxjxghxz-6d2cv"
+    },
+    {
+      "title": "AI Document Processing Decision Engine",
+      "meta": "React · TypeScript · Vite · Python · FastAPI · PostgreSQL · SQLAlchemy · Celery · Redis · Tesseract OCR · pytest",
+      "description": "An AI-powered document automation platform that converts unstructured business documents into validated, structured data and actionable business decisions. It combines OCR, machine-learning-based classification, LLM-assisted extraction, deterministic business rules, duplicate detection, human-in-the-loop review, asynchronous processing, and auditable decision workflows.",
+      "url": "https://github.com/Vedang-tiwari/AI-Document-Processing-Decision-Engine",
+      "id": "mxjxcnkv-27f6n"
+    },
+    {
+      "title": "Production AI Incident & Root-Cause Assistant",
+      "meta": "Python · FastAPI · PostgreSQL · Redis · SQLAlchemy · Pydantic · React · Vite · Tailwind CSS · OpenTelemetry · Docker",
+      "description": "An AI-powered incident management and root-cause analysis platform that helps engineering teams detect, investigate, understand, and resolve production incidents faster.\nThe system collects logs, application errors, metrics, deployment events, and historical incidents from different sources. It correlates this information, retrieves relevant historical knowledge, and uses LLM-powered reasoning to generate incident summaries, identify potential root causes, surface supporting evidence, and recommend remediation steps.",
+      "url": "https://github.com/Vedang-tiwari/Production-AI-Incident-Root-Cause-Assistant",
+      "id": "mxjx8oie-rg7g9"
+    },
+    {
+      "title": "RAG with Citations + Evals",
+      "meta": "Python · FastAPI · React · TypeScript · Vite · Tailwind CSS · Qdrant · PostgreSQL · SQLite · PyMuPDF · python-docx · BM2",
+      "description": "RAG with Citations + Evals is a complete, production-grade RAG platform built to solve these issues:\n\nCitation Grounding: Every factual claim is coupled with verifiable source citations ([S1], [S2]) mapping directly to document names, page numbers, and exact supporting snippets. Unsupported queries return explicit insufficient-evidence notices.\nAutomated Dual-Stage Evaluation: Measures both Retrieval Quality (Precision@K, Recall@K, MRR, NDCG@K) and Generation Accuracy (Faithfulness, Relevancy, Citation Precision/Recall/Coverage/Validity) with side-by-side experiment benchmarking.",
+      "url": "https://github.com/Vedang-tiwari/RAG-with-Citation-Evals",
+      "id": "mxjx41jp-1xgp2"
+    },
+    {
       "title": "Agent Mesh",
       "meta": "Python · FastAPI · LangGraph · A2A · MCP · Pydantic · SQLAlchemy · PostgreSQL · Redis · Alembic · OpenTelemetry · Docker",
       "description": "AgentMesh is a Python-based distributed platform for orchestrating specialized AI agents using FastAPI, LangGraph, A2A, and MCP. It uses PostgreSQL and Redis for persistence and coordination, with Docker deployment and OpenTelemetry for observability.",
       "url": "https://github.com/Vedang-tiwari/Agent-Mesh",
-      "id": "mxitk6t7-adp1v",
-      "pinned": true
+      "id": "mxitk6t7-adp1v"
     },
     {
       "title": "Break RAG",
       "meta": "Deploy-Core is a Python platform that automates Docker application deployment, monitoring, distributed tracing, performa",
       "description": "Break-RAG is a modular Python framework for evaluating, stress-testing, and identifying reliability and security weaknesses in Retrieval-Augmented Generation applications. It supports retrieval metrics, answer grounding, citation accuracy, adversarial attack simulations, flexible RAG adapters, and structured HTML, JSON, CSV, and Excel reports",
       "url": "https://github.com/Vedang-tiwari?tab=repositories",
-      "id": "mxitgmk7-cfcwl",
-      "pinned": true
+      "id": "mxitgmk7-cfcwl"
     },
     {
       "title": "Deploy Core",
-      "meta": "Python · Pydantic · FastAPI · Typer · Docker · Docker Compose · SQLite · SQLAlchemy · OpenTelemetry · Jaeger · Prometheu",
+      "meta": "Python · Pydantic · FastAPI · Typer · Docker · Docker Compose · SQLite · SQLAlchemy · OpenTelemetry · Jaeger",
       "description": "Deploy-Core is a Python platform that automates Docker application deployment, monitoring, distributed tracing, performance regression detection, reporting, and rollback through a CLI or optional REST API.",
       "url": "https://github.com/Vedang-tiwari/deploy-core",
-      "id": "mxitda0v-o1lgz",
-      "pinned": true
+      "id": "mxitda0v-o1lgz"
     },
     {
       "title": "Chaos Probe",
