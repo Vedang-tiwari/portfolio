@@ -1,6 +1,11 @@
 import { FileUp, Pencil, Pin, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
+import {
+  DynamicPlaceholderInput,
+  DynamicPlaceholderTextarea,
+} from "@/components/DynamicPlaceholderField";
+import { TechTags } from "@/components/PixelPrimitives";
 import { fileToStored, formatBytes } from "@/lib/owner";
 import {
   getPortfolioSyncSummary,
@@ -109,8 +114,110 @@ export function OwnerCollections({
   );
 }
 
+const TITLE_MAX_LENGTH = 180;
+const META_MAX_LENGTH = 500;
+const DESCRIPTION_MAX_LENGTH = 2000;
+const URL_MAX_LENGTH = 600;
+
+const SECTION_PLACEHOLDERS: Record<
+  SectionKey,
+  {
+    title: readonly string[];
+    meta: readonly string[];
+    description: readonly string[];
+    url: readonly string[];
+  }
+> = {
+  projects: {
+    title: [
+      "Hybrid RAG Engine with Citations & Dual Evals",
+      "Distributed Multi-Agent Orchestrator",
+      "FinOps LLM Routing Gateway",
+    ],
+    meta: [
+      "Python · FastAPI · LangGraph · Qdrant · PostgreSQL · Redis · OpenTelemetry · Docker · React · TypeScript",
+      "PyTorch · Transformers · LoRA · vLLM · FastAPI · Prometheus · Grafana · Docker Compose",
+      "TypeScript · React · Tailwind CSS · PostgreSQL · pgvector · Alembic · Celery · pytest",
+    ],
+    description: [
+      "Describe the system problem, architecture pipeline, retrieval/model choices, evaluation loop, and deployment setup...",
+      "Explain inputs -> processing pipeline -> deterministic guardrails or observable runtime outcomes...",
+    ],
+    url: [
+      "https://github.com/Vedang-tiwari/your-project-repository",
+      "https://your-live-deployment-demo.vercel.app",
+    ],
+  },
+  skills: {
+    title: ["LLM Systems & Agents", "Distributed Backend Infra", "MLOps & Observability"],
+    meta: ["Core · Production · Applied", "Strong · Systems · APIs", "Working · Tooling"],
+    description: [
+      "List the frameworks, tooling depth, and workflows you rely on across this capability domain...",
+      "Mention practical engineering tools, benchmarks, orchestration, and monitoring libraries...",
+    ],
+    url: ["https://github.com/Vedang-tiwari"],
+  },
+  achievements: {
+    title: [
+      "Top 1% AI Engineering Hackathon Winner",
+      "Open-Source Maintainer Milestone",
+      "Kaggle Competition Medal",
+    ],
+    meta: ["2026 · National Finals", "2025 · Open Source", "2025 · Research Track"],
+    description: [
+      "Summarize the competition, build constraints, evaluation outcome, and your exact contribution...",
+      "Capture measurable rankings, peer recognition, or technical deliverables...",
+    ],
+    url: ["https://www.kaggle.com/vedang01tiwari"],
+  },
+  certificates: {
+    title: [
+      "AWS Certified Machine Learning Specialty",
+      "DeepLearning.AI Agentic Systems",
+      "Model Context Protocol Engineering",
+    ],
+    meta: ["Amazon Web Services · Verified", "DeepLearning.AI · Coursera", "Anthropic / OpenAI"],
+    description: [
+      "Summarize verified topics, coursework evaluations, and practical skills validated by this credential...",
+      "Note key architecture patterns, safety practices, or core competencies covered...",
+    ],
+    url: ["https://verify.credential-provider.com/certificate-id"],
+  },
+  notes: {
+    title: [
+      "FlashAttention-2 Memory Tiling Notes",
+      "RAG Retrieval Evaluation Tradeoffs (MRR vs NDCG)",
+      "Latency Budgeting for Voice/Agent Loops",
+    ],
+    meta: [
+      "ML Systems · Inference",
+      "Retrieval · Evals · Architecture",
+      "Distributed Systems · Latency",
+    ],
+    description: [
+      "Distill key equations, tradeoffs, failure modes, and engineering rules of thumb from your study...",
+      "Keep notes focused on why an approach works, bottlenecks, and when to choose alternatives...",
+    ],
+    url: ["https://github.com/Vedang-tiwari/AI-Essentials"],
+  },
+  blog: {
+    title: [
+      "Why Citation Grounding Fails in Production RAG",
+      "Building Deterministic Guardrails Around Agent Loops",
+      "Reducing LLM Inference Spend Without Regressing Quality",
+    ],
+    meta: ["Dec 2026 · 7 min read", "Nov 2026 · Deep Dive", "Oct 2026 · Postmortem"],
+    description: [
+      "Summarize the thesis, real failure mode or architecture lessons, benchmarks, and practical takeaways...",
+      "Write an intro or concise essay abstract readers see before opening the full article link...",
+    ],
+    url: ["https://vedangtiwari.dev/blog/your-post-slug"],
+  },
+};
+
 function SectionManager({ section }: { section: SectionKey }) {
   const meta = SECTIONS[section];
+  const placeholders = SECTION_PLACEHOLDERS[section];
   const { items, addItem, updateItem, removeItem, togglePin, reset } = useCollection(section);
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -264,39 +371,69 @@ function SectionManager({ section }: { section: SectionKey }) {
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#b7ff5a] sm:col-span-2">
             {editingId ? `Editing ${meta.itemNoun}` : `New ${meta.itemNoun}`}
           </p>
-          <label className="text-sm">
-            <span className="font-mono text-xs uppercase tracking-[0.1em] text-[#f4f4f0]">
-              Title
+          <label className="text-sm sm:col-span-2">
+            <span className="flex items-center justify-between gap-2 font-mono text-xs uppercase tracking-[0.1em] text-[#f4f4f0]">
+              <span>Title</span>
+              <span className="text-[10px] text-[#77766f]">
+                {title.length}/{TITLE_MAX_LENGTH}
+              </span>
             </span>
-            <input
+            <DynamicPlaceholderInput
+              suggestions={placeholders.title}
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={setTitle}
               required
-              maxLength={120}
-              className="mt-1.5 w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm text-[#f4f4f0] focus-visible:border-[#b7ff5a]"
-            />
-          </label>
-          <label className="text-sm">
-            <span className="font-mono text-xs uppercase tracking-[0.1em] text-[#f4f4f0]">
-              {meta.metaLabel}
-            </span>
-            <input
-              value={itemMeta}
-              onChange={(e) => setItemMeta(e.target.value)}
-              maxLength={120}
-              className="mt-1.5 w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm text-[#f4f4f0] focus-visible:border-[#b7ff5a]"
+              maxLength={TITLE_MAX_LENGTH}
+              wrapperClassName="mt-1.5"
+              className="w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm text-[#f4f4f0] focus-visible:border-[#b7ff5a]"
             />
           </label>
           <label className="text-sm sm:col-span-2">
-            <span className="font-mono text-xs uppercase tracking-[0.1em] text-[#f4f4f0]">
-              Description
+            <span className="flex items-center justify-between gap-2 font-mono text-xs uppercase tracking-[0.1em] text-[#f4f4f0]">
+              <span>{meta.metaLabel}</span>
+              <span
+                className={`text-[10px] ${
+                  itemMeta.length >= META_MAX_LENGTH - 30 ? "text-[#ffd166]" : "text-[#77766f]"
+                }`}
+              >
+                {itemMeta.length}/{META_MAX_LENGTH}
+              </span>
             </span>
-            <textarea
+            <DynamicPlaceholderInput
+              suggestions={placeholders.meta}
+              value={itemMeta}
+              onChange={setItemMeta}
+              maxLength={META_MAX_LENGTH}
+              wrapperClassName="mt-1.5"
+              className="w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm text-[#f4f4f0] focus-visible:border-[#b7ff5a]"
+            />
+            {section === "projects" && itemMeta.trim() && (
+              <div className="mt-2">
+                <TechTags meta={itemMeta} />
+              </div>
+            )}
+          </label>
+          <label className="text-sm sm:col-span-2">
+            <span className="flex items-center justify-between gap-2 font-mono text-xs uppercase tracking-[0.1em] text-[#f4f4f0]">
+              <span>Description</span>
+              <span
+                className={`text-[10px] ${
+                  description.length >= DESCRIPTION_MAX_LENGTH - 100
+                    ? "text-[#ffd166]"
+                    : "text-[#77766f]"
+                }`}
+              >
+                {description.length}/{DESCRIPTION_MAX_LENGTH}
+              </span>
+            </span>
+            <DynamicPlaceholderTextarea
+              suggestions={placeholders.description}
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={3}
-              maxLength={600}
-              className="mt-1.5 w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm text-[#f4f4f0] focus-visible:border-[#b7ff5a]"
+              onChange={setDescription}
+              rows={4}
+              maxLength={DESCRIPTION_MAX_LENGTH}
+              wrapperClassName="mt-1.5"
+              className="w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm leading-relaxed text-[#f4f4f0] focus-visible:border-[#b7ff5a]"
             />
           </label>
           {section === "certificates" ? (
@@ -320,13 +457,14 @@ function SectionManager({ section }: { section: SectionKey }) {
                 </div>
               ) : (
                 <div className="flex flex-wrap items-center gap-3">
-                  <input
+                  <DynamicPlaceholderInput
+                    suggestions={placeholders.url}
                     value={url}
-                    onChange={(e) => setUrl(e.target.value)}
+                    onChange={setUrl}
                     type="url"
-                    placeholder="https://"
-                    maxLength={300}
-                    className="min-w-[200px] flex-1 border border-[#3b3b3b] bg-[#080808] px-3 py-2 text-sm text-[#f4f4f0] placeholder:text-[#77766f] focus-visible:border-[#b7ff5a]"
+                    maxLength={URL_MAX_LENGTH}
+                    wrapperClassName="min-w-[200px] flex-1"
+                    className="w-full border border-[#3b3b3b] bg-[#080808] px-3 py-2 text-sm text-[#f4f4f0] focus-visible:border-[#b7ff5a]"
                   />
                   <span className="font-mono text-xs font-medium uppercase text-[#77766f]">Or</span>
                   <button
@@ -374,13 +512,14 @@ function SectionManager({ section }: { section: SectionKey }) {
               <span className="font-mono text-xs uppercase tracking-[0.1em] text-[#f4f4f0]">
                 Link (optional)
               </span>
-              <input
+              <DynamicPlaceholderInput
+                suggestions={placeholders.url}
                 value={url}
-                onChange={(e) => setUrl(e.target.value)}
+                onChange={setUrl}
                 type="url"
-                placeholder="https://"
-                maxLength={300}
-                className="mt-1.5 w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm text-[#f4f4f0] placeholder:text-[#77766f] focus-visible:border-[#b7ff5a]"
+                maxLength={URL_MAX_LENGTH}
+                wrapperClassName="mt-1.5"
+                className="w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm text-[#f4f4f0] focus-visible:border-[#b7ff5a]"
               />
             </label>
           )}
@@ -424,7 +563,7 @@ function SectionManager({ section }: { section: SectionKey }) {
               key={item.id}
               className="flex flex-wrap items-center justify-between gap-3 border border-[#3b3b3b] bg-[#101010] px-4 py-3"
             >
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 break-words">
                 <span className="font-sans text-sm font-semibold text-[#f4f4f0]">{item.title}</span>{" "}
                 <span className="font-mono text-xs text-[#b7ff5a]">{item.meta}</span>
                 {item.pinned && (
