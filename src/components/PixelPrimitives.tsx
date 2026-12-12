@@ -1,4 +1,4 @@
-import type { PortfolioItem } from "@/lib/portfolio";
+import { getProjectArchitectureStages, type PortfolioItem } from "@/lib/portfolio";
 
 /**
  * Mono technical section index pill with a small pixel square marker.
@@ -253,17 +253,9 @@ export function ProjectVisualFrame({
   const tags = item.meta
     .split(/\s*[·,|/]\s*/g)
     .map((t) => t.trim())
-    .filter(Boolean)
-    .slice(0, 6);
+    .filter(Boolean);
 
-  const lower = item.title.toLowerCase();
-  const stages = lower.includes("sequence")
-    ? ["SEQUENCE INPUT", "RNN / LSTM / GRU", "STREAMLIT LAB"]
-    : lower.includes("caption")
-      ? ["CNN ENCODER", "LSTM DECODER", "BLEU EVAL"]
-      : lower.includes("attention")
-        ? ["QUERY · KEY^T", "SOFTMAX WEIGHTS", "CONTEXT VECTOR"]
-        : ["DATA INGEST", "MODEL PIPELINE", "RUNTIME OUTPUT"];
+  const stages = getProjectArchitectureStages(item);
 
   const borderColor =
     accent === "lime"
@@ -276,23 +268,23 @@ export function ProjectVisualFrame({
 
   return (
     <div className={`border p-4 font-mono ${borderColor}`}>
-      <div className="flex items-center justify-between border-b border-[#3b3b3b] pb-2.5 text-[11px] uppercase tracking-[0.14em] text-[#aaa99f]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3b3b3b] pb-2.5 text-[11px] uppercase tracking-[0.14em] text-[#aaa99f]">
         <span>BUILD_0{index + 1} // ARCHITECTURE</span>
         <span className="text-[#b7ff5a]">MODULE</span>
       </div>
 
       {/* Deterministic 3-stage pipeline schematic */}
       <div className="pixel-grid-fine mt-3 border border-[#3b3b3b] p-3">
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid gap-2 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3">
           {stages.map((stage, i) => (
             <div
               key={stage}
-              className={`border bg-[#171717] p-2.5 text-[11px] uppercase tracking-[0.1em] ${
+              className={`min-w-0 border bg-[#171717] p-2.5 text-[11px] uppercase tracking-[0.1em] ${
                 i === 1 ? stageFill : "border-[#3b3b3b]"
               }`}
             >
               <span className="block text-[10px] text-[#77766f]">0{i + 1}</span>
-              <span className="mt-1 block font-semibold text-[#f4f4f0]">{stage}</span>
+              <span className="mt-1 block break-words font-semibold text-[#f4f4f0]">{stage}</span>
             </div>
           ))}
         </div>
@@ -304,9 +296,9 @@ export function ProjectVisualFrame({
               DECLARED STACK
             </span>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {tags.map((tag) => (
+              {tags.map((tag, tagIdx) => (
                 <span
-                  key={tag}
+                  key={`${tag}-${tagIdx}`}
                   className="border border-[#3b3b3b] bg-[#101010] px-2 py-0.5 text-[10px] text-[#b7ff5a]"
                 >
                   {tag}
@@ -375,7 +367,7 @@ export function GridPrinciplesBand() {
             </p>
           </div>
 
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
             {PRINCIPLES.map((p) => (
               <li
                 key={p.code}
