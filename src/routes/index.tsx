@@ -10,10 +10,12 @@ import { GitHubActivity } from "@/components/GitHubActivity";
 import { GridPrinciplesBand, HeroPixelVisual, SectionIndex } from "@/components/PixelPrimitives";
 import { SectionSidebar } from "@/components/SectionSidebar";
 import {
+  groupProjectsByCategory,
   PROFILE,
   SECTIONS,
   SECTION_ORDER,
   selectHomeSectionItems,
+  type ProjectCategoryKey,
   type SectionKey,
 } from "@/lib/portfolio";
 import { useCollection } from "@/lib/use-collection";
@@ -58,7 +60,15 @@ function HomeSection({
   const s = SECTIONS[sectionKey];
   const { items, togglePin } = useCollection(sectionKey);
   const [pinBusyId, setPinBusyId] = useState<string | null>(null);
-  const topItems = selectHomeSectionItems(items, 3);
+  const [activeCategory, setActiveCategory] = useState<ProjectCategoryKey | "all">("all");
+  const projectGroups = sectionKey === "projects" ? groupProjectsByCategory(items) : [];
+  const activeGroup =
+    activeCategory === "all"
+      ? undefined
+      : projectGroups.find((group) => group.meta.key === activeCategory);
+  const topItems = activeGroup
+    ? selectHomeSectionItems(activeGroup.items, 3)
+    : selectHomeSectionItems(items, 3);
   const pinnedCount = items.filter((item) => Boolean(item.pinned)).length;
   const sectionCode = SECTION_NUMBERS[sectionKey];
 
@@ -106,6 +116,57 @@ function HomeSection({
           </div>
         </div>
         <div className="rule-pixel mt-6 w-20" />
+
+        {sectionKey === "projects" && (
+          <div className="mt-6 space-y-3">
+            <div
+              role="tablist"
+              aria-label="Filter home projects by stack folder"
+              className="flex flex-wrap gap-2"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCategory === "all"}
+                onClick={() => setActiveCategory("all")}
+                className={`min-h-[36px] border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.12em] transition-colors ${
+                  activeCategory === "all"
+                    ? "border-[#b7ff5a] bg-[#b7ff5a] font-bold text-[#080808]"
+                    : "border-[#3b3b3b] bg-[#171717] text-[#aaa99f] hover:border-[#b7ff5a] hover:text-[#f4f4f0]"
+                }`}
+              >
+                All Featured ({items.length})
+              </button>
+              {projectGroups.map((group) => {
+                const selected = activeCategory === group.meta.key;
+                return (
+                  <button
+                    key={group.meta.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setActiveCategory(group.meta.key)}
+                    className={`min-h-[36px] border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.12em] transition-colors ${
+                      selected
+                        ? group.meta.accent === "purple"
+                          ? "border-[#7418e8] bg-[#7418e8] font-bold text-[#f4f4f0]"
+                          : "border-[#b7ff5a] bg-[#b7ff5a] font-bold text-[#080808]"
+                        : "border-[#3b3b3b] bg-[#171717] text-[#aaa99f] hover:border-[#b7ff5a] hover:text-[#f4f4f0]"
+                    }`}
+                  >
+                    {group.meta.code} · {group.meta.title} ({group.items.length})
+                  </button>
+                );
+              })}
+            </div>
+            {activeGroup && (
+              <p className="font-mono text-xs text-[#aaa99f]">
+                <span className="text-[#b7ff5a]">{activeGroup.meta.subtitle}:</span>{" "}
+                {activeGroup.meta.blurb}
+              </p>
+            )}
+          </div>
+        )}
 
         <CollectionItemsGrid
           section={sectionKey}

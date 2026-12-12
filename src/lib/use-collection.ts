@@ -11,6 +11,7 @@ import {
   readCollection,
   storageKey,
   type PortfolioItem,
+  type ProjectCategoryKey,
   type SectionKey,
 } from "./portfolio";
 
@@ -117,6 +118,12 @@ export function useCollection(section: SectionKey) {
     [items, persist],
   );
 
+  const updateCategory = useCallback(
+    (id: string, category: ProjectCategoryKey) =>
+      persist(items.map((item) => (item.id === id ? { ...item, category } : item))),
+    [items, persist],
+  );
+
   const reset = useCallback(async (): Promise<SavePortfolioResult> => {
     clearPortfolioSyncScope(section);
     try {
@@ -133,5 +140,5 @@ export function useCollection(section: SectionKey) {
     return persist(defaults);
   }, [persist, section]);
 
-  return { items, hydrated, addItem, updateItem, removeItem, togglePin, reset };
+  return { items, hydrated, addItem, updateItem, removeItem, togglePin, updateCategory, reset };
 }
