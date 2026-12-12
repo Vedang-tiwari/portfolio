@@ -1,109 +1,140 @@
 {
   "projects": [
     {
+      "title": "AI Customer Operation Platform",
+      "meta": "React · TypeScript · Tailwind CSS · Vite · Python · FastAPI · PostgreSQL · pgvector · SQLAlchemy · Alembic · Redis · Celery · LLM · RAG · Docker · Docker Compose · AWS · GCP",
+      "description": "An AI-powered customer support operations platform that automates ticket classification, knowledge retrieval, response drafting, team routing, and operational analytics while keeping humans in control of customer-facing decisions.",
+      "url": "https://github.com/Vedang-tiwari/AI-Customer-Operation-Platform",
+      "id": "mxk060pc-ipzr8",
+      "category": "fde"
+    },
+    {
+      "title": "Reconcile AI",
+      "meta": "Python · FastAPI · Pydantic · SQLAlchemy · Alembic · PostgreSQL · Redis · Celery · React · Next.js · TypeScript · Tailwind CSS · PyTorch · Transformers · scikit-learn · AWS S3 · Docker · Docker Compose · GitHub Actions",
+      "description": "ReconcileAI is an intelligent financial and operational reconciliation platform designed to automatically compare and reconcile business records such as Purchase Orders, Invoices, Delivery Receipts, Payments, and Contracts.\n\nIt combines document intelligence, entity resolution, deterministic reconciliation, machine-learning anomaly detection, LLM-powered explanations, human-in-the-loop workflows, and complete auditability into a single system.\n\nInstead of forcing employees to manually compare hundreds or thousands of business documents, ReconcileAI transforms unstructured documents into structured business data, connects related records, identifies inconsistencies, explains the evidence behind each exception, and routes uncertain cases to human reviewers.",
+      "url": "https://github.com/Vedang-tiwari/ReconcileAI",
+      "id": "mxjzz0qz-jejva",
+      "category": "swe"
+    },
+    {
       "title": "Document Decision Engine",
       "meta": "React · TypeScript · Vite · Tailwind CSS · Python · FastAPI · Pydantic · PostgreSQL · SQLAlchemy · Alembic · Celery",
       "description": "An AI-powered document automation platform that converts unstructured business documents into validated, structured data and actionable business decisions. It combines OCR, machine-learning-based classification, LLM-assisted extraction, deterministic business rules, duplicate detection, human-in-the-loop review, asynchronous processing, and auditable decision workflows.",
       "url": "https://github.com/Vedang-tiwari/Document-Decision-Engine",
-      "id": "mxjxkfpf-n16f0"
+      "id": "mxjxkfpf-n16f0",
+      "category": "fun"
     },
     {
       "title": "AI Sales Intelligence & CRM Copilot",
       "meta": "Python · FastAPI · PostgreSQL · Redis · React · TypeScript · Vite · Docker Compose · LLM API",
       "description": "An integration-first AI platform that unifies CRM records, emails, meeting transcripts, calendars, and business documents into a searchable customer knowledge system. It helps sales teams understand customer history, summarize opportunities, identify risks, recommend follow-ups, and execute approved CRM actions.",
       "url": "https://github.com/Vedang-tiwari/AI-Sales-Intelligence-CRM-copilot",
-      "id": "mxjxghxz-6d2cv"
+      "id": "mxjxghxz-6d2cv",
+      "category": "fde"
     },
     {
       "title": "AI Document Processing Decision Engine",
       "meta": "React · TypeScript · Vite · Python · FastAPI · PostgreSQL · SQLAlchemy · Celery · Redis · Tesseract OCR · pytest",
       "description": "An AI-powered document automation platform that converts unstructured business documents into validated, structured data and actionable business decisions. It combines OCR, machine-learning-based classification, LLM-assisted extraction, deterministic business rules, duplicate detection, human-in-the-loop review, asynchronous processing, and auditable decision workflows.",
       "url": "https://github.com/Vedang-tiwari/AI-Document-Processing-Decision-Engine",
-      "id": "mxjxcnkv-27f6n"
+      "id": "mxjxcnkv-27f6n",
+      "category": "fde"
     },
     {
       "title": "Production AI Incident & Root-Cause Assistant",
       "meta": "Python · FastAPI · PostgreSQL · Redis · SQLAlchemy · Pydantic · React · Vite · Tailwind CSS · OpenTelemetry · Docker",
       "description": "An AI-powered incident management and root-cause analysis platform that helps engineering teams detect, investigate, understand, and resolve production incidents faster.\nThe system collects logs, application errors, metrics, deployment events, and historical incidents from different sources. It correlates this information, retrieves relevant historical knowledge, and uses LLM-powered reasoning to generate incident summaries, identify potential root causes, surface supporting evidence, and recommend remediation steps.",
       "url": "https://github.com/Vedang-tiwari/Production-AI-Incident-Root-Cause-Assistant",
-      "id": "mxjx8oie-rg7g9"
+      "id": "mxjx8oie-rg7g9",
+      "category": "fde"
     },
     {
       "title": "RAG with Citations + Evals",
       "meta": "Python · FastAPI · React · TypeScript · Vite · Tailwind CSS · Qdrant · PostgreSQL · SQLite · PyMuPDF · python-docx · BM2",
       "description": "RAG with Citations + Evals is a complete, production-grade RAG platform built to solve these issues:\n\nCitation Grounding: Every factual claim is coupled with verifiable source citations ([S1], [S2]) mapping directly to document names, page numbers, and exact supporting snippets. Unsupported queries return explicit insufficient-evidence notices.\nAutomated Dual-Stage Evaluation: Measures both Retrieval Quality (Precision@K, Recall@K, MRR, NDCG@K) and Generation Accuracy (Faithfulness, Relevancy, Citation Precision/Recall/Coverage/Validity) with side-by-side experiment benchmarking.",
       "url": "https://github.com/Vedang-tiwari/RAG-with-Citation-Evals",
-      "id": "mxjx41jp-1xgp2"
+      "id": "mxjx41jp-1xgp2",
+      "category": "rag"
     },
     {
       "title": "Agent Mesh",
       "meta": "Python · FastAPI · LangGraph · A2A · MCP · Pydantic · SQLAlchemy · PostgreSQL · Redis · Alembic · OpenTelemetry · Docker",
       "description": "AgentMesh is a Python-based distributed platform for orchestrating specialized AI agents using FastAPI, LangGraph, A2A, and MCP. It uses PostgreSQL and Redis for persistence and coordination, with Docker deployment and OpenTelemetry for observability.",
       "url": "https://github.com/Vedang-tiwari/Agent-Mesh",
-      "id": "mxitk6t7-adp1v"
+      "id": "mxitk6t7-adp1v",
+      "category": "fun"
     },
     {
       "title": "Break RAG",
       "meta": "Deploy-Core is a Python platform that automates Docker application deployment, monitoring, distributed tracing, performa",
       "description": "Break-RAG is a modular Python framework for evaluating, stress-testing, and identifying reliability and security weaknesses in Retrieval-Augmented Generation applications. It supports retrieval metrics, answer grounding, citation accuracy, adversarial attack simulations, flexible RAG adapters, and structured HTML, JSON, CSV, and Excel reports",
       "url": "https://github.com/Vedang-tiwari?tab=repositories",
-      "id": "mxitgmk7-cfcwl"
+      "id": "mxitgmk7-cfcwl",
+      "category": "rag"
     },
     {
       "title": "Deploy Core",
       "meta": "Python · Pydantic · FastAPI · Typer · Docker · Docker Compose · SQLite · SQLAlchemy · OpenTelemetry · Jaeger",
       "description": "Deploy-Core is a Python platform that automates Docker application deployment, monitoring, distributed tracing, performance regression detection, reporting, and rollback through a CLI or optional REST API.",
       "url": "https://github.com/Vedang-tiwari/deploy-core",
-      "id": "mxitda0v-o1lgz"
+      "id": "mxitda0v-o1lgz",
+      "category": "fun"
     },
     {
       "title": "Chaos Probe",
       "meta": "Python 3.12  ·  FastAPI  ·  Pydantic  ·  SQLAlchemy  ·  Alembic  ·  PostgreSQL  ·  Docker  ·  Linux tc/netem  ·  Prometh",
       "description": "Chaos Probe is a controlled fault-injection and resilience-testing platform for containerized microservices. Built with FastAPI and the Docker SDK, it systematically injects infrastructure, network, and application-level failures into isolated target services, monitors live health and latency across baseline, injection, and recovery windows, enforces automated safety guardrails and guaranteed rollbacks, and produces deterministic 0–100 resilience scores alongside actionable reports and Prometheus/Grafana observability.",
       "url": "https://github.com/Vedang-tiwari/Chaos-Probe",
-      "id": "mxisuq4i-vf9d4"
+      "id": "mxisuq4i-vf9d4",
+      "category": "fun"
     },
     {
       "title": "Citation RAG",
       "meta": "Python · FastAPI · Uvicorn · Pydantic · PyMuPDF · python-docx · HTTPX · pytest · Docker",
       "description": "Citation RAG is a Python/FastAPI project that ingests PDF, TXT, and DOCX documents, extracts and chunks their text, and preserves page-level metadata for traceable citations. It provides REST APIs for uploading, listing, retrieving, and deleting documents, with Pydantic validation, secure file handling, duplicate detection, Docker support, and an automated test suite. The project is currently in its document-ingestion foundation phase, with RAG retrieval and answer generation planned next.",
       "url": "https://github.com/Vedang-tiwari/citation-rag",
-      "id": "mxisjqn4-h3qrl"
+      "id": "mxisjqn4-h3qrl",
+      "category": "rag"
     },
     {
       "title": "Autonomous Job Scout",
       "meta": "Python · FastAPI · FastMCP · SQLite · Pydantic · Playwright · Vanilla JavaScript · Rich · Click · APScheduler · HTTPX ·",
       "description": "An AI-powered job search and application assistant that finds and ranks relevant jobs, tailors resumes to each role, and helps automate applications through a web dashboard, CLI, or MCP server—with human review for challenges like CAPTCHAs and verification.",
       "url": "https://github.com/Vedang-tiwari/MCP-Model-Context-Protocol",
-      "id": "mxisf3h7-hwitc"
+      "id": "mxisf3h7-hwitc",
+      "category": "fun"
     },
     {
       "title": "Cost Guard",
       "meta": "Python · FastAPI · SQLAlchemy · PostgreSQL · pgvector · Redis · React · TypeScript · Tailwind CSS · Prometheus · Grafana",
       "description": "Cost Guard is a full-stack intelligent LLM gateway and FinOps platform built with FastAPI, PostgreSQL (pgvector), and React/TypeScript that reduces LLM API costs across OpenAI, Anthropic, Google Gemini, and Ollama without sacrificing output quality. It routes prompts based on task complexity, serves repeated queries via tenant-isolated semantic caching, compresses input filler tokens, enforces automated quality gates with premium-model fallback and hard spending budgets, and provides an interactive API Playground, benchmark suite, and Prometheus/Grafana observability stack.",
       "url": "https://github.com/Vedang-tiwari/Cost-Guard",
-      "id": "mxis1acm-rx1pj"
+      "id": "mxis1acm-rx1pj",
+      "category": "fun"
     },
     {
       "id": "p1",
       "title": "Neural Sequence Lab",
       "meta": "Numpy  ·  Pandas  ·  Scikit-Learn  ·  Matplotlib  ·  Seaborn  ·  Tensorflow  ·  Streamlit  ·  Jupyter",
       "description": "Neural Sequence Lab is a starter workspace for experimenting with sequence models, including RNN, LSTM, and GRU architectures.",
-      "url": "https://github.com/Vedang-tiwari/Neural-Sequence-Lab"
+      "url": "https://github.com/Vedang-tiwari/Neural-Sequence-Lab",
+      "category": "fun"
     },
     {
       "id": "p2",
       "title": "Image caption generator",
       "meta": "TensorFlow / Keras  ·  NLTK  ·  Scikit-learn  ·  NumPy  ·  Matplotlib  ·  Seaborn",
       "description": "Image Captioning V1 is a complete, end-to-end Deep Learning and Computer Vision pipeline designed to automatically generate natural language descriptive captions for images. It combines pre-trained Convolutional Neural Networks (CNN) for visual feature extraction with Recurrent Neural Networks (LSTM) for sequence-based text decoding.\n\nThe project is trained on the popular Flickr8k dataset (~8,000 images, each annotated with 5 human captions) and provides a fully modular Python codebase for dataset processing, feature extraction, training, testing, inference, and BLEU metric evaluation.",
-      "url": "https://github.com/Vedang-tiwari/image-captioning"
+      "url": "https://github.com/Vedang-tiwari/image-captioning",
+      "category": "fun"
     },
     {
       "id": "p3",
       "title": "Multiplicative Attention",
       "meta": "Python · PyTorch · TorchText · TQDM · SacreBLEU · TensorBoard",
       "description": "Multiplicative attention (also called dot-product attention) is an attention mechanism that computes the alignment score between a query and a key using a simple dot product (or matrix multiplication).",
-      "url": "https://github.com/Vedang-tiwari/AI-Essentials"
+      "url": "https://github.com/Vedang-tiwari/AI-Essentials",
+      "category": "fun"
     }
   ],
   "skills": [
