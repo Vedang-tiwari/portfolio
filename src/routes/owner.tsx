@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { FileUp, Lock, LogOut, Plus, Save, ShieldAlert, Trash2, X } from "lucide-react";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
+import { DynamicPlaceholderInput } from "@/components/DynamicPlaceholderField";
 import { OwnerCollections } from "@/components/OwnerCollections";
 import { SectionIndex } from "@/components/PixelPrimitives";
 import { fileToStored, formatBytes, type StoredFile } from "@/lib/owner";
@@ -150,10 +151,10 @@ function OwnerPage() {
         </button>
       </div>
 
-      {/* Left-side desktop nav / horizontal mobile tab bar */}
-      <div className="mt-8 grid gap-8 lg:grid-cols-[240px_1fr] lg:items-start">
-        <aside aria-label="Owner Studio navigation" className="lg:sticky lg:top-20">
-          <ul className="flex gap-1.5 overflow-x-auto border border-[#3b3b3b] bg-[#171717] p-2 lg:flex-col">
+      {/* Left-side desktop & tablet sidebar / horizontal mobile tab bar */}
+      <div className="mt-8 grid gap-8 md:grid-cols-[205px_1fr] md:items-start lg:grid-cols-[240px_1fr]">
+        <aside aria-label="Owner Studio navigation" className="md:sticky md:top-20">
+          <ul className="flex gap-1.5 overflow-x-auto border border-[#3b3b3b] bg-[#171717] p-2 md:flex-col">
             {tabs.map((tab) => {
               const active = activeTab === tab.id;
               return (
@@ -495,46 +496,53 @@ function SocialsManager({
       {open && (
         <form
           onSubmit={add}
-          className="mt-5 grid gap-4 border border-[#b7ff5a]/60 bg-[#080808] p-4 sm:grid-cols-3"
+          className="mt-5 grid gap-4 border border-[#b7ff5a]/60 bg-[#080808] p-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           <label className="text-sm">
             <span className="font-mono text-xs uppercase tracking-[0.1em] text-[#f4f4f0]">
               Platform
             </span>
-            <input
+            <DynamicPlaceholderInput
+              suggestions={["GitHub", "Hugging Face", "X / Twitter", "LinkedIn"]}
               value={label}
-              onChange={(e) => setLabel(e.target.value)}
+              onChange={setLabel}
               required
-              maxLength={60}
-              placeholder="GitHub"
-              className="mt-1.5 w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm text-[#f4f4f0] placeholder:text-[#77766f] focus-visible:border-[#b7ff5a]"
+              maxLength={80}
+              wrapperClassName="mt-1.5"
+              className="w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm text-[#f4f4f0] focus-visible:border-[#b7ff5a]"
             />
           </label>
           <label className="text-sm">
             <span className="font-mono text-xs uppercase tracking-[0.1em] text-[#f4f4f0]">
               Handle
             </span>
-            <input
+            <DynamicPlaceholderInput
+              suggestions={["@Vedang-tiwari", "@iblamevedang", "in/vedang-tiwari"]}
               value={handle}
-              onChange={(e) => setHandle(e.target.value)}
-              maxLength={60}
-              placeholder="@vedang"
-              className="mt-1.5 w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm text-[#f4f4f0] placeholder:text-[#77766f] focus-visible:border-[#b7ff5a]"
+              onChange={setHandle}
+              maxLength={120}
+              wrapperClassName="mt-1.5"
+              className="w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm text-[#f4f4f0] focus-visible:border-[#b7ff5a]"
             />
           </label>
-          <label className="text-sm">
+          <label className="text-sm sm:col-span-2 lg:col-span-1">
             <span className="font-mono text-xs uppercase tracking-[0.1em] text-[#f4f4f0]">URL</span>
-            <input
+            <DynamicPlaceholderInput
+              suggestions={[
+                "https://github.com/Vedang-tiwari",
+                "https://huggingface.co/vedang",
+                "https://linkedin.com/in/vedang-tiwari",
+              ]}
               value={href}
-              onChange={(e) => setHref(e.target.value)}
+              onChange={setHref}
               type="url"
               required
-              placeholder="https://"
-              maxLength={300}
-              className="mt-1.5 w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm text-[#f4f4f0] placeholder:text-[#77766f] focus-visible:border-[#b7ff5a]"
+              maxLength={600}
+              wrapperClassName="mt-1.5"
+              className="w-full border border-[#3b3b3b] bg-[#101010] px-3 py-2 text-sm text-[#f4f4f0] focus-visible:border-[#b7ff5a]"
             />
           </label>
-          <div className="sm:col-span-3">
+          <div className="sm:col-span-2 lg:col-span-3">
             <button
               type="submit"
               className="min-h-[40px] border border-[#b7ff5a] bg-[#b7ff5a] px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#080808] transition-transform hover:-translate-y-0.5"
