@@ -407,6 +407,102 @@ export function sortWithPinnedFirst(items: readonly PortfolioItem[]): PortfolioI
   return [...pinned, ...unpinned];
 }
 
+const PROJECT_ARCHITECTURE_RULES: ReadonlyArray<{
+  match: (titleLower: string, descLower: string, metaLower: string) => boolean;
+  stages: readonly [string, string, string];
+}> = [
+  {
+    match: (title) => title.includes("document processing decision engine"),
+    stages: ["TESSERACT + DEDUP", "CELERY RULE ENGINE", "HITL REVIEW QUEUE"],
+  },
+  {
+    match: (title) => title.includes("document decision engine"),
+    stages: ["OCR + ML CLASSIFY", "LLM + RULES ENGINE", "HITL AUDIT LOG"],
+  },
+  {
+    match: (title) => title.includes("sales intelligence") || title.includes("crm copilot"),
+    stages: ["CRM + DOC INGEST", "RISK + CONTEXT LLM", "GATED CRM ACTIONS"],
+  },
+  {
+    match: (title) => title.includes("incident") && title.includes("root-cause"),
+    stages: ["OTEL LOGS + EVENTS", "INCIDENT CORRELATE", "ROOT-CAUSE + FIX"],
+  },
+  {
+    match: (title) => title.includes("rag with citations"),
+    stages: ["QDRANT + BM25", "CITED GROUNDING", "DUAL-STAGE EVALS"],
+  },
+  {
+    match: (title) => title.includes("agent mesh"),
+    stages: ["MCP + A2A ROUTER", "LANGGRAPH AGENTS", "REDIS + OTEL"],
+  },
+  {
+    match: (title) => title.includes("break rag"),
+    stages: ["RAG ADAPTERS", "ADVERSARIAL PROBE", "GROUNDING REPORTS"],
+  },
+  {
+    match: (title) => title.includes("deploy core"),
+    stages: ["TYPER CLI / API", "DOCKER + JAEGER", "AUTO ROLLBACK"],
+  },
+  {
+    match: (title) => title.includes("chaos probe"),
+    stages: ["DOCKER + NETEM", "FAULT GUARDRAILS", "RESILIENCE SCORE"],
+  },
+  {
+    match: (title) => title.includes("citation rag"),
+    stages: ["DOC + DEDUP API", "PAGE-LEVEL CHUNKS", "CITATION METADATA"],
+  },
+  {
+    match: (title) => title.includes("job scout"),
+    stages: ["JOB DISCOVERY API", "RESUME TAILORING", "PLAYWRIGHT + MCP"],
+  },
+  {
+    match: (title) => title.includes("cost guard"),
+    stages: ["COMPLEXITY ROUTER", "PGVECTOR CACHE", "BUDGET + FALLBACK"],
+  },
+  {
+    match: (title) => title.includes("sequence"),
+    stages: ["SEQUENCE INPUT", "RNN / LSTM / GRU", "STREAMLIT LAB"],
+  },
+  {
+    match: (title) => title.includes("caption"),
+    stages: ["CNN ENCODER", "LSTM DECODER", "BLEU EVAL"],
+  },
+  {
+    match: (title) => title.includes("attention"),
+    stages: ["QUERY · KEY^T", "SOFTMAX WEIGHTS", "CONTEXT VECTOR"],
+  },
+  {
+    match: (_title, desc, meta) =>
+      desc.includes("rag") || meta.includes("qdrant") || meta.includes("pgvector"),
+    stages: ["DOC INGEST", "HYBRID RETRIEVAL", "GROUNDED OUTPUT"],
+  },
+  {
+    match: (_title, desc, meta) =>
+      desc.includes("agent") || meta.includes("langgraph") || meta.includes("mcp"),
+    stages: ["TOOL / MCP INPUT", "AGENT ORCHESTRATOR", "VERIFIED ACTION"],
+  },
+];
+
+/**
+ * Derives a deterministic 3-stage architecture breakdown from a project's
+ * title, description, and declared stack without inventing metrics.
+ */
+export function getProjectArchitectureStages(
+  item: PortfolioItem,
+): readonly [string, string, string] {
+  const titleLower = item.title.toLowerCase();
+  const descLower = item.description.toLowerCase();
+  const metaLower = item.meta.toLowerCase();
+
+  for (const rule of PROJECT_ARCHITECTURE_RULES) {
+    if (rule.match(titleLower, descLower, metaLower)) {
+      return rule.stages;
+    }
+  }
+
+  return ["DATA INGEST", "MODEL PIPELINE", "RUNTIME OUTPUT"];
+}
+
 export interface FullPortfolioData {
   projects: PortfolioItem[];
   skills: PortfolioItem[];
