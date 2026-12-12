@@ -391,24 +391,26 @@ export function EarthFooterFrame({
         </div>
 
         <div className="bg-[#B4FE83] px-5 pb-10 pt-4 sm:px-8">
-          <div className="mx-auto -mt-14 max-w-[330px] rounded-[28px] bg-[#040404] p-2.5 ring-1 ring-[#6A6A6A]">
-            <div className="h-[400px] overflow-hidden rounded-[22px] border border-[#2B2B2B]">
-              <PhoneScreenContent
-                registration={registration}
-                href={href}
-                fileName={fileName}
-                onDownload={onDownload}
-                compact
-              />
+          <div className="mx-auto max-w-[1000px] md:grid md:grid-cols-[290px_1fr] md:items-end md:gap-6">
+            <div className="mx-auto -mt-14 w-full max-w-[330px] rounded-[28px] bg-[#040404] p-2.5 ring-1 ring-[#6A6A6A] md:mx-0 md:-mt-20">
+              <div className="h-[400px] overflow-hidden rounded-[22px] border border-[#2B2B2B]">
+                <PhoneScreenContent
+                  registration={registration}
+                  href={href}
+                  fileName={fileName}
+                  onDownload={onDownload}
+                  compact
+                />
+              </div>
             </div>
-          </div>
 
-          <div className="mt-8 overflow-hidden rounded-tl-[24px] rounded-tr-[24px] bg-[#040404] p-2.5 ring-1 ring-[#5A5A5A]">
-            <div className="relative overflow-hidden rounded-tl-[18px] rounded-tr-[18px] border border-[#2B2B2B] bg-[#161616] px-5 py-7">
-              <ScreenGridBackdrop />
-              <p className="relative z-10 truncate font-display text-2xl uppercase text-[#F2F2F2] sm:text-4xl">
-                COMMUNITY/
-              </p>
+            <div className="mt-8 overflow-hidden rounded-tl-[24px] rounded-tr-[24px] bg-[#040404] p-2.5 ring-1 ring-[#5A5A5A] md:mt-0 md:rounded-tr-none">
+              <div className="relative overflow-hidden rounded-tl-[18px] rounded-tr-[18px] border border-[#2B2B2B] bg-[#161616] px-5 py-7 md:min-h-[260px] md:rounded-tr-none md:px-7 md:py-9">
+                <ScreenGridBackdrop />
+                <p className="relative z-10 truncate font-display text-2xl uppercase text-[#F2F2F2] sm:text-3xl md:text-4xl">
+                  COMMUNITY/
+                </p>
+              </div>
             </div>
           </div>
         </div>
