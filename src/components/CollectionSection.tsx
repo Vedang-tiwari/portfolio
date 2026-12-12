@@ -3,9 +3,13 @@ import { useState } from "react";
 import { openAttachmentPreview } from "@/lib/attachment";
 import { formatBytes } from "@/lib/owner";
 import {
+  groupProjectsByCategory,
+  PROJECT_CATEGORIES,
+  resolveProjectCategory,
   SECTIONS,
   sortWithPinnedFirst,
   type PortfolioItem,
+  type ProjectCategoryKey,
   type SectionKey,
 } from "@/lib/portfolio";
 import { useCollection } from "@/lib/use-collection";
@@ -170,6 +174,7 @@ export function CollectionItemsGrid({
       <ul className="mt-8 grid gap-6">
         {items.map((item, idx) => {
           const isPurple = idx % 3 === 1;
+          const catMeta = PROJECT_CATEGORIES[resolveProjectCategory(item)];
           return (
             <li
               key={item.id}
@@ -181,7 +186,7 @@ export function CollectionItemsGrid({
             >
               <div className="flex min-w-0 flex-col">
                 <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.14em]">
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <span
                       className={`px-2 py-0.5 font-bold ${
                         isPurple ? "bg-[#7418e8] text-[#f4f4f0]" : "bg-[#b7ff5a] text-[#080808]"
@@ -189,6 +194,15 @@ export function CollectionItemsGrid({
                     >
                       BUILD {String(idx + 1).padStart(2, "0")} /{" "}
                       {String(items.length).padStart(2, "0")}
+                    </span>
+                    <span
+                      className={`border px-2 py-0.5 text-[10px] font-bold ${
+                        catMeta.accent === "purple"
+                          ? "border-[#8c32ff]/80 bg-[#7418e8]/20 text-[#e7d6ff]"
+                          : "border-[#b7ff5a]/60 bg-[#b7ff5a]/10 text-[#b7ff5a]"
+                      }`}
+                    >
+                      {catMeta.title}
                     </span>
                     <span className="text-[#aaa99f]">{meta.metaLabel}</span>
                   </div>
@@ -298,9 +312,15 @@ export function CollectionSection({ section }: { section: SectionKey }) {
   const { items, togglePin } = useCollection(section);
   const { hydrated: ownerHydrated, isOwner } = useOwner();
   const [pinBusyId, setPinBusyId] = useState<string | null>(null);
+  const [activeCategory, setActiveCategory] = useState<ProjectCategoryKey | "all">("all");
   const sectionCode = SECTION_NUMBERS[section];
   const orderedItems = sortWithPinnedFirst(items);
   const pinnedCount = items.filter((item) => Boolean(item.pinned)).length;
+  const projectGroups = section === "projects" ? groupProjectsByCategory(items) : [];
+  const visibleGroups =
+    activeCategory === "all"
+      ? projectGroups
+      : projectGroups.filter((g) => g.meta.key === activeCategory);
 
   async function handleTogglePin(id: string) {
     if (pinBusyId) return;
@@ -340,13 +360,116 @@ export function CollectionSection({ section }: { section: SectionKey }) {
 
       <div className="rule-pixel mt-6 w-28" />
 
-      <CollectionItemsGrid
-        section={section}
-        items={orderedItems}
-        headingLevel="h2"
-        onTogglePin={ownerHydrated && isOwner ? handleTogglePin : undefined}
-        pinBusyId={pinBusyId}
-      />
+      {section === "projects" ? (
+        <div className="mt-8 space-y-12">
+          {/* Segregated folder filter bar */}
+          <div
+            role="tablist"
+            aria-label="Project stack sections"
+            className="flex flex-wrap gap-2 border border-[#3b3b3b] bg-[#171717] p-2.5"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === "all"}
+              onClick={() => setActiveCategory("all")}
+              className={`min-h-[38px] border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.12em] transition-colors ${
+                activeCategory === "all"
+                  ? "border-[#b7ff5a] bg-[#b7ff5a] font-bold text-[#080808]"
+                  : "border-[#3b3b3b] bg-[#080808] text-[#aaa99f] hover:border-[#b7ff5a] hover:text-[#f4f4f0]"
+              }`}
+            >
+              All Sections ({items.length})
+            </button>
+            {projectGroups.map((group) => {
+              const selected = activeCategory === group.meta.key;
+              return (
+                <button
+                  key={group.meta.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActiveCategory(group.meta.key)}
+                  className={`min-h-[38px] border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.12em] transition-colors ${
+                    selected
+                      ? group.meta.accent === "purple"
+                        ? "border-[#7418e8] bg-[#7418e8] font-bold text-[#f4f4f0]"
+                        : "border-[#b7ff5a] bg-[#b7ff5a] font-bold text-[#080808]"
+                      : "border-[#3b3b3b] bg-[#080808] text-[#aaa99f] hover:border-[#b7ff5a] hover:text-[#f4f4f0]"
+                  }`}
+                >
+                  {group.meta.code} · {group.meta.title} ({group.items.length})
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Segregated folder sections */}
+          <div className="space-y-14">
+            {visibleGroups.map((group) => (
+              <section
+                key={group.meta.key}
+                id={`projects-${group.meta.key}`}
+                aria-labelledby={`projects-folder-${group.meta.key}`}
+                className="scroll-mt-24 border-t border-[#3b3b3b] pt-8 first:border-t-0 first:pt-0"
+              >
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <div className="min-w-0 max-w-2xl">
+                    <SectionIndex
+                      index={`${group.meta.code} // ${group.meta.shortLabel}`}
+                      label={group.meta.subtitle.toUpperCase()}
+                      tone={group.meta.accent}
+                    />
+                    <h2
+                      id={`projects-folder-${group.meta.key}`}
+                      className="mt-4 break-words font-display text-lg uppercase leading-snug text-[#f4f4f0] sm:text-2xl"
+                    >
+                      {group.meta.title}
+                    </h2>
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#aaa99f]">
+                      {group.meta.blurb}
+                    </p>
+                  </div>
+                  <div
+                    className={`border px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] ${
+                      group.meta.accent === "purple"
+                        ? "border-[#7418e8]/80 bg-[#171717] text-[#b685ff]"
+                        : "border-[#b7ff5a]/60 bg-[#171717] text-[#b7ff5a]"
+                    }`}
+                  >
+                    [{String(group.items.length).padStart(2, "0")}]{" "}
+                    {group.items.length === 1 ? "PROJECT" : "PROJECTS"}
+                  </div>
+                </div>
+
+                {group.items.length === 0 ? (
+                  <div className="mt-6 border border-[#3b3b3b] bg-[#171717] p-6">
+                    <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#aaa99f]">
+                      No projects assigned to {group.meta.title} yet.
+                    </p>
+                  </div>
+                ) : (
+                  <CollectionItemsGrid
+                    section="projects"
+                    items={group.items}
+                    headingLevel="h3"
+                    onTogglePin={ownerHydrated && isOwner ? handleTogglePin : undefined}
+                    pinBusyId={pinBusyId}
+                  />
+                )}
+              </section>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <CollectionItemsGrid
+          section={section}
+          items={orderedItems}
+          headingLevel="h2"
+          onTogglePin={ownerHydrated && isOwner ? handleTogglePin : undefined}
+          pinBusyId={pinBusyId}
+        />
+      )}
     </section>
   );
 }
