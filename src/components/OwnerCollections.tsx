@@ -1,4 +1,4 @@
-import { FileUp, Pencil, Pin, Plus, RefreshCw, Trash2, X } from "lucide-react";
+import { FileUp, Pencil, Pin, Plus, RefreshCw, Search, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import {
@@ -232,6 +232,7 @@ function SectionManager({ section }: { section: SectionKey }) {
   const [url, setUrl] = useState("");
   const [category, setCategory] = useState<ProjectCategoryKey>("fun");
   const [filterCategory, setFilterCategory] = useState<ProjectCategoryKey | "all">("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const [pinned, setPinned] = useState(false);
   const [attachment, setAttachment] = useState<{
     name: string;
@@ -245,10 +246,25 @@ function SectionManager({ section }: { section: SectionKey }) {
   /** item id to delete, "reset" for restore-defaults, null when idle */
   const [pending, setPending] = useState<string | null>(null);
   const pinnedCount = items.filter((item) => Boolean(item.pinned)).length;
+  const normalizedQuery = section === "projects" ? searchQuery.trim().toLowerCase() : "";
+  const searchMatchedItems =
+    normalizedQuery.length > 0
+      ? items.filter((item) => {
+          const catMeta = PROJECT_CATEGORIES[resolveProjectCategory(item)];
+          return (
+            item.title.toLowerCase().includes(normalizedQuery) ||
+            item.meta.toLowerCase().includes(normalizedQuery) ||
+            item.description.toLowerCase().includes(normalizedQuery) ||
+            (item.url?.toLowerCase().includes(normalizedQuery) ?? false) ||
+            catMeta.shortLabel.toLowerCase().includes(normalizedQuery) ||
+            catMeta.title.toLowerCase().includes(normalizedQuery)
+          );
+        })
+      : items;
   const visibleItems =
     section === "projects" && filterCategory !== "all"
-      ? items.filter((item) => resolveProjectCategory(item) === filterCategory)
-      : items;
+      ? searchMatchedItems.filter((item) => resolveProjectCategory(item) === filterCategory)
+      : searchMatchedItems;
 
   function resetForm() {
     setEditingId(null);
@@ -623,56 +639,115 @@ function SectionManager({ section }: { section: SectionKey }) {
       )}
 
       {section === "projects" && items.length > 0 && (
-        <div
-          role="tablist"
-          aria-label="Filter projects by section folder"
-          className="mt-5 flex flex-wrap gap-1.5 border border-[#3b3b3b] bg-[#080808] p-2"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={filterCategory === "all"}
-            onClick={() => setFilterCategory("all")}
-            className={`min-h-[32px] border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors ${
-              filterCategory === "all"
-                ? "border-[#b7ff5a] bg-[#b7ff5a] font-bold text-[#080808]"
-                : "border-[#3b3b3b] bg-[#171717] text-[#aaa99f] hover:border-[#b7ff5a]"
-            }`}
+        <div className="mt-5 space-y-2.5">
+          {/* Search projects by title, stack, description, link, or folder */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative min-w-[220px] flex-1">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77766f]"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape" && searchQuery) {
+                    e.preventDefault();
+                    setSearchQuery("");
+                  }
+                }}
+                aria-label="Search projects"
+                placeholder="Search projects by title, stack (e.g. FastAPI, Qdrant), or folder..."
+                className="w-full border border-[#3b3b3b] bg-[#080808] py-2 pl-9 pr-9 text-sm text-[#f4f4f0] placeholder:text-[#77766f] focus-visible:border-[#b7ff5a]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear project search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#aaa99f] hover:text-[#b7ff5a]"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+            {(normalizedQuery || filterCategory !== "all") && (
+              <span className="border border-[#3b3b3b] bg-[#080808] px-2.5 py-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#b7ff5a]">
+                {visibleItems.length}/{items.length} shown
+              </span>
+            )}
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Filter projects by section folder"
+            className="flex flex-wrap gap-1.5 border border-[#3b3b3b] bg-[#080808] p-2"
           >
-            All ({items.length})
-          </button>
-          {PROJECT_CATEGORY_ORDER.map((catKey) => {
-            const cat = PROJECT_CATEGORIES[catKey];
-            const count = items.filter((item) => resolveProjectCategory(item) === catKey).length;
-            const selected = filterCategory === catKey;
-            return (
-              <button
-                key={catKey}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => setFilterCategory(catKey)}
-                className={`min-h-[32px] border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors ${
-                  selected
-                    ? cat.accent === "purple"
-                      ? "border-[#7418e8] bg-[#7418e8] font-bold text-[#f4f4f0]"
-                      : "border-[#b7ff5a] bg-[#b7ff5a] font-bold text-[#080808]"
-                    : "border-[#3b3b3b] bg-[#171717] text-[#aaa99f] hover:border-[#b7ff5a]"
-                }`}
-              >
-                {cat.title} ({count})
-              </button>
-            );
-          })}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={filterCategory === "all"}
+              onClick={() => setFilterCategory("all")}
+              className={`min-h-[32px] border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors ${
+                filterCategory === "all"
+                  ? "border-[#b7ff5a] bg-[#b7ff5a] font-bold text-[#080808]"
+                  : "border-[#3b3b3b] bg-[#171717] text-[#aaa99f] hover:border-[#b7ff5a]"
+              }`}
+            >
+              All ({searchMatchedItems.length})
+            </button>
+            {PROJECT_CATEGORY_ORDER.map((catKey) => {
+              const cat = PROJECT_CATEGORIES[catKey];
+              const count = searchMatchedItems.filter(
+                (item) => resolveProjectCategory(item) === catKey,
+              ).length;
+              const selected = filterCategory === catKey;
+              return (
+                <button
+                  key={catKey}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setFilterCategory(catKey)}
+                  className={`min-h-[32px] border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors ${
+                    selected
+                      ? cat.accent === "purple"
+                        ? "border-[#7418e8] bg-[#7418e8] font-bold text-[#f4f4f0]"
+                        : "border-[#b7ff5a] bg-[#b7ff5a] font-bold text-[#080808]"
+                      : "border-[#3b3b3b] bg-[#171717] text-[#aaa99f] hover:border-[#b7ff5a]"
+                  }`}
+                >
+                  {cat.title} ({count})
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 
       {visibleItems.length === 0 ? (
-        <p className="mt-5 border border-[#3b3b3b] bg-[#080808] p-4 text-sm text-[#aaa99f]">
-          {items.length === 0
-            ? `Nothing here yet. Use “Add ${meta.itemNoun}” to create the first entry.`
-            : "No projects in this stack folder yet."}
-        </p>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border border-[#3b3b3b] bg-[#080808] p-4 text-sm text-[#aaa99f]">
+          <p>
+            {items.length === 0
+              ? `Nothing here yet. Use “Add ${meta.itemNoun}” to create the first entry.`
+              : normalizedQuery
+                ? `No projects matched “${searchQuery.trim()}”.`
+                : "No projects in this stack folder yet."}
+          </p>
+          {items.length > 0 && (normalizedQuery || filterCategory !== "all") && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setFilterCategory("all");
+              }}
+              className="border border-[#3b3b3b] bg-[#171717] px-3 py-1.5 font-mono text-xs uppercase tracking-[0.1em] text-[#b7ff5a] hover:border-[#b7ff5a]"
+            >
+              Reset filters
+            </button>
+          )}
+        </div>
       ) : (
         <ul className="mt-5 grid gap-2">
           {visibleItems.map((item) => {
