@@ -1,6 +1,30 @@
 {
   "projects": [
     {
+      "title": "Enterprise RAG Platform",
+      "meta": "Next.js · TypeScript · Tailwind CSS · Python · FastAPI · Pydantic · SQLAlchemy · PostgreSQL · Redis · Qdrant · Celery · RabbitMQ · AWS S3 · MinIO · Docker · Docker Compose · GitHub Actions · Prometheus · RAG · LLM · Embeddings · Semantic Search · Pytest",
+      "description": "Enterprise-RAG-Platform is a full-stack AI platform designed to transform an organization's internal documents and knowledge into an intelligent, searchable, conversational knowledge system.\n\nInstead of building a basic:\nPDF → Embeddings → Vector Database → LLM\n\npipeline, this project focuses on the engineering required to turn RAG into a reliable application:\nAuthentication\n      ↓\nOrganizations / Workspaces\n      ↓\nDocument Management\n      ↓\nAsynchronous Ingestion\n      ↓\nDocument Parsing\n      ↓\nChunking\n      ↓\nEmbeddings\n      ↓\nHybrid Retrieval\n      ↓\nReranking\n      ↓\nContext Construction\n      ↓\nLLM Generation\n      ↓\nStreaming Response\n      ↓\nCitations + Conversation History\n      ↓\nUsage Tracking + Monitoring",
+      "category": "swe",
+      "url": "https://github.com/Vedang-tiwari/Enterprise-RAG-Platform",
+      "id": "mxldi6o8-f4jzu"
+    },
+    {
+      "title": "Distributed AI Inference Platform",
+      "meta": "Python · FastAPI · Pydantic · PyTorch · PostgreSQL · Redis · Docker · Kubernetes · Prometheus · Grafana · SQLAlchemy · Uvicorn · pytest",
+      "description": "AI-Inference-Platform is a distributed model-serving and inference infrastructure designed to turn machine learning models into reliable, scalable, observable production services.\n\nInstead of deploying every AI model as an isolated application, this platform provides a centralized infrastructure layer through which organizations can:\n\nDeploy multiple AI/ML models\nManage model versions\nDynamically load and unload models\nRoute requests to appropriate inference workers\nSupport CPU and GPU inference\nPerform synchronous and asynchronous inference\nQueue incoming requests\nDynamically batch compatible requests\nApply authentication and API-key authorization\nEnforce rate limits\nTrack model and API usage\nPerform health checks\nMonitor inference latency and throughput\nPerform controlled model rollouts\nRun canary deployments\nSupport A/B testing\nAutomatically scale inference workers\nContainerize and orchestrate services\nMonitor the complete inference infrastructure",
+      "category": "swe",
+      "url": "https://github.com/Vedang-tiwari/Distributed-AI-Inference-Platform",
+      "id": "mxldciwd-7qtkg"
+    },
+    {
+      "title": "Autonomous Engineering Agent",
+      "meta": "Python · FastAPI · Next.js · React · TypeScript · PostgreSQL · pgvector · Redis · Docker · GitHub Actions",
+      "description": "Autonomous Engineering Agent is an AI-powered software engineering platform designed to automate repetitive and time-consuming software development workflows.\n\nInstead of simply generating code from a prompt, the system operates on an actual software repository and executes a complete engineering workflow.",
+      "category": "swe",
+      "url": "https://github.com/Vedang-tiwari/Autonomous-Engineering-Agent",
+      "id": "mxld6roq-3pm04"
+    },
+    {
       "title": "AI Customer Operation Platform",
       "meta": "React · TypeScript · Tailwind CSS · Vite · Python · FastAPI · PostgreSQL · pgvector · SQLAlchemy · Alembic · Redis · Celery · LLM · RAG · Docker · Docker Compose · AWS · GCP",
       "description": "An AI-powered customer support operations platform that automates ticket classification, knowledge retrieval, response drafting, team routing, and operational analytics while keeping humans in control of customer-facing decisions.",
@@ -33,12 +57,12 @@
       "category": "fde"
     },
     {
-      "title": "AI Document Processing Decision Engine",
+      "title": "AI Document Processing & Decision Engine",
       "meta": "React · TypeScript · Vite · Python · FastAPI · PostgreSQL · SQLAlchemy · Celery · Redis · Tesseract OCR · pytest",
       "description": "An AI-powered document automation platform that converts unstructured business documents into validated, structured data and actionable business decisions. It combines OCR, machine-learning-based classification, LLM-assisted extraction, deterministic business rules, duplicate detection, human-in-the-loop review, asynchronous processing, and auditable decision workflows.",
+      "category": "fde",
       "url": "https://github.com/Vedang-tiwari/AI-Document-Processing-Decision-Engine",
-      "id": "mxjxcnkv-27f6n",
-      "category": "fde"
+      "id": "mxjxcnkv-27f6n"
     },
     {
       "title": "Production AI Incident & Root-Cause Assistant",
