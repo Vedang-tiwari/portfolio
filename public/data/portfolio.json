@@ -6,7 +6,8 @@
       "description": "Enterprise-RAG-Platform is a full-stack AI platform designed to transform an organization's internal documents and knowledge into an intelligent, searchable, conversational knowledge system.\n\nInstead of building a basic:\nPDF → Embeddings → Vector Database → LLM\n\npipeline, this project focuses on the engineering required to turn RAG into a reliable application:\nAuthentication\n      ↓\nOrganizations / Workspaces\n      ↓\nDocument Management\n      ↓\nAsynchronous Ingestion\n      ↓\nDocument Parsing\n      ↓\nChunking\n      ↓\nEmbeddings\n      ↓\nHybrid Retrieval\n      ↓\nReranking\n      ↓\nContext Construction\n      ↓\nLLM Generation\n      ↓\nStreaming Response\n      ↓\nCitations + Conversation History\n      ↓\nUsage Tracking + Monitoring",
       "category": "swe",
       "url": "https://github.com/Vedang-tiwari/Enterprise-RAG-Platform",
-      "id": "mxldi6o8-f4jzu"
+      "id": "mxldi6o8-f4jzu",
+      "pinned": true
     },
     {
       "title": "Distributed AI Inference Platform",
@@ -14,7 +15,8 @@
       "description": "AI-Inference-Platform is a distributed model-serving and inference infrastructure designed to turn machine learning models into reliable, scalable, observable production services.\n\nInstead of deploying every AI model as an isolated application, this platform provides a centralized infrastructure layer through which organizations can:\n\nDeploy multiple AI/ML models\nManage model versions\nDynamically load and unload models\nRoute requests to appropriate inference workers\nSupport CPU and GPU inference\nPerform synchronous and asynchronous inference\nQueue incoming requests\nDynamically batch compatible requests\nApply authentication and API-key authorization\nEnforce rate limits\nTrack model and API usage\nPerform health checks\nMonitor inference latency and throughput\nPerform controlled model rollouts\nRun canary deployments\nSupport A/B testing\nAutomatically scale inference workers\nContainerize and orchestrate services\nMonitor the complete inference infrastructure",
       "category": "swe",
       "url": "https://github.com/Vedang-tiwari/Distributed-AI-Inference-Platform",
-      "id": "mxldciwd-7qtkg"
+      "id": "mxldciwd-7qtkg",
+      "pinned": true
     },
     {
       "title": "Autonomous Engineering Agent",

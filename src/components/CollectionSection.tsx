@@ -1,4 +1,4 @@
-import { ArrowUpRight, FileText, Pin, Terminal } from "lucide-react";
+import { ArrowUpRight, FileText, Terminal } from "lucide-react";
 import { useState } from "react";
 import { openAttachmentPreview } from "@/lib/attachment";
 import { formatBytes } from "@/lib/owner";
@@ -13,7 +13,6 @@ import {
   type SectionKey,
 } from "@/lib/portfolio";
 import { useCollection } from "@/lib/use-collection";
-import { useOwner } from "@/lib/use-owner";
 import { ProjectVisualFrame, SectionIndex, TechTags } from "./PixelPrimitives";
 
 const SECTION_NUMBERS: Record<SectionKey, string> = {
@@ -86,54 +85,6 @@ export function ItemActionLink({ item }: { item: PortfolioItem }) {
   );
 }
 
-function PinBadgeOrButton({
-  item,
-  onTogglePin,
-  busy = false,
-  compact = false,
-}: {
-  item: PortfolioItem;
-  onTogglePin?: ((id: string) => void | Promise<unknown>) | undefined;
-  busy?: boolean;
-  compact?: boolean;
-}) {
-  const isPinned = Boolean(item.pinned);
-
-  if (!onTogglePin) {
-    if (!isPinned) return null;
-    return (
-      <span
-        className={`inline-flex items-center gap-1 border border-[#b7ff5a]/80 bg-[#b7ff5a]/15 font-mono font-bold uppercase tracking-[0.12em] text-[#b7ff5a] ${
-          compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-0.5 text-[10px]"
-        }`}
-      >
-        <Pin className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
-        PINNED
-      </span>
-    );
-  }
-
-  return (
-    <button
-      type="button"
-      disabled={busy}
-      aria-pressed={isPinned}
-      aria-label={isPinned ? `Unpin ${item.title} from Home` : `Pin ${item.title} to Home`}
-      onClick={() => onTogglePin(item.id)}
-      className={`inline-flex items-center gap-1 border font-mono font-bold uppercase tracking-[0.12em] transition-colors disabled:opacity-50 ${
-        compact ? "min-h-[26px] px-2 py-0.5 text-[10px]" : "min-h-[30px] px-2.5 py-1 text-[11px]"
-      } ${
-        isPinned
-          ? "border-[#b7ff5a] bg-[#b7ff5a] text-[#080808] hover:bg-[#b7ff5a]/85"
-          : "border-[#3b3b3b] bg-[#080808] text-[#aaa99f] hover:border-[#b7ff5a] hover:text-[#b7ff5a]"
-      }`}
-    >
-      <Pin className={`h-3 w-3 ${isPinned ? "fill-current" : ""}`} aria-hidden="true" />
-      {busy ? "Saving" : isPinned ? "Pinned" : "Pin"}
-    </button>
-  );
-}
-
 /**
  * Shared CartoonUI grid/list renderer used by both the Home preview sections
  * and the dedicated full-archive routes (/projects, /skills, ...).
@@ -143,15 +94,11 @@ export function CollectionItemsGrid({
   items,
   headingLevel = "h2",
   showEmptyActionPlaceholder = true,
-  onTogglePin,
-  pinBusyId,
 }: {
   section: SectionKey;
   items: PortfolioItem[];
   headingLevel?: "h2" | "h3";
   showEmptyActionPlaceholder?: boolean;
-  onTogglePin?: ((id: string) => void | Promise<unknown>) | undefined;
-  pinBusyId?: string | null | undefined;
 }) {
   const meta = SECTIONS[section];
   const Heading = headingLevel;
@@ -185,32 +132,25 @@ export function CollectionItemsGrid({
               }`}
             >
               <div className="flex min-w-0 flex-col">
-                <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.14em]">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span
-                      className={`px-2 py-0.5 font-bold ${
-                        isPurple ? "bg-[#7418e8] text-[#f4f4f0]" : "bg-[#b7ff5a] text-[#080808]"
-                      }`}
-                    >
-                      BUILD {String(idx + 1).padStart(2, "0")} /{" "}
-                      {String(items.length).padStart(2, "0")}
-                    </span>
-                    <span
-                      className={`border px-2 py-0.5 text-[10px] font-bold ${
-                        catMeta.accent === "purple"
-                          ? "border-[#8c32ff]/80 bg-[#7418e8]/20 text-[#e7d6ff]"
-                          : "border-[#b7ff5a]/60 bg-[#b7ff5a]/10 text-[#b7ff5a]"
-                      }`}
-                    >
-                      {catMeta.title}
-                    </span>
-                    <span className="text-[#aaa99f]">{meta.metaLabel}</span>
-                  </div>
-                  <PinBadgeOrButton
-                    item={item}
-                    onTogglePin={onTogglePin}
-                    busy={pinBusyId === item.id}
-                  />
+                <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em]">
+                  <span
+                    className={`px-2 py-0.5 font-bold ${
+                      isPurple ? "bg-[#7418e8] text-[#f4f4f0]" : "bg-[#b7ff5a] text-[#080808]"
+                    }`}
+                  >
+                    BUILD {String(idx + 1).padStart(2, "0")} /{" "}
+                    {String(items.length).padStart(2, "0")}
+                  </span>
+                  <span
+                    className={`border px-2 py-0.5 text-[10px] font-bold ${
+                      catMeta.accent === "purple"
+                        ? "border-[#8c32ff]/80 bg-[#7418e8]/20 text-[#e7d6ff]"
+                        : "border-[#b7ff5a]/60 bg-[#b7ff5a]/10 text-[#b7ff5a]"
+                    }`}
+                  >
+                    {catMeta.title}
+                  </span>
+                  <span className="text-[#aaa99f]">{meta.metaLabel}</span>
                 </div>
                 <Heading className="mt-4 break-words font-sans text-2xl font-bold leading-snug tracking-tight text-[#f4f4f0]">
                   {item.title}
@@ -272,17 +212,9 @@ export function CollectionItemsGrid({
                   {item.meta}
                 </p>
               )}
-              <div className="flex shrink-0 items-center gap-2">
-                <PinBadgeOrButton
-                  item={item}
-                  onTogglePin={onTogglePin}
-                  busy={pinBusyId === item.id}
-                  compact
-                />
-                <span className="font-mono text-[11px] text-[#77766f]">
-                  #{String(idx + 1).padStart(2, "0")}
-                </span>
-              </div>
+              <span className="shrink-0 font-mono text-[11px] text-[#77766f]">
+                #{String(idx + 1).padStart(2, "0")}
+              </span>
             </div>
 
             <Heading className="mt-3 break-words font-sans text-lg font-bold leading-snug text-[#f4f4f0]">
@@ -309,28 +241,15 @@ export function CollectionItemsGrid({
  */
 export function CollectionSection({ section }: { section: SectionKey }) {
   const meta = SECTIONS[section];
-  const { items, togglePin } = useCollection(section);
-  const { hydrated: ownerHydrated, isOwner } = useOwner();
-  const [pinBusyId, setPinBusyId] = useState<string | null>(null);
+  const { items } = useCollection(section);
   const [activeCategory, setActiveCategory] = useState<ProjectCategoryKey | "all">("all");
   const sectionCode = SECTION_NUMBERS[section];
   const orderedItems = sortWithPinnedFirst(items);
-  const pinnedCount = items.filter((item) => Boolean(item.pinned)).length;
   const projectGroups = section === "projects" ? groupProjectsByCategory(items) : [];
   const visibleGroups =
     activeCategory === "all"
       ? projectGroups
       : projectGroups.filter((g) => g.meta.key === activeCategory);
-
-  async function handleTogglePin(id: string) {
-    if (pinBusyId) return;
-    setPinBusyId(id);
-    try {
-      await togglePin(id);
-    } finally {
-      setPinBusyId(null);
-    }
-  }
 
   return (
     <section className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8">
@@ -346,15 +265,8 @@ export function CollectionSection({ section }: { section: SectionKey }) {
           </h1>
           <p className="mt-4 text-base text-[#aaa99f]">{meta.blurb}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {pinnedCount > 0 && (
-            <div className="border border-[#b7ff5a]/60 bg-[#171717] px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-[#b7ff5a]">
-              [{pinnedCount}] PINNED
-            </div>
-          )}
-          <div className="border border-[#3b3b3b] bg-[#171717] px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-[#b7ff5a]">
-            [{String(items.length).padStart(2, "0")}] {items.length === 1 ? "ENTRY" : "ENTRIES"}
-          </div>
+        <div className="border border-[#3b3b3b] bg-[#171717] px-3 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-[#b7ff5a]">
+          [{String(items.length).padStart(2, "0")}] {items.length === 1 ? "ENTRY" : "ENTRIES"}
         </div>
       </div>
 
@@ -449,26 +361,14 @@ export function CollectionSection({ section }: { section: SectionKey }) {
                     </p>
                   </div>
                 ) : (
-                  <CollectionItemsGrid
-                    section="projects"
-                    items={group.items}
-                    headingLevel="h3"
-                    onTogglePin={ownerHydrated && isOwner ? handleTogglePin : undefined}
-                    pinBusyId={pinBusyId}
-                  />
+                  <CollectionItemsGrid section="projects" items={group.items} headingLevel="h3" />
                 )}
               </section>
             ))}
           </div>
         </div>
       ) : (
-        <CollectionItemsGrid
-          section={section}
-          items={orderedItems}
-          headingLevel="h2"
-          onTogglePin={ownerHydrated && isOwner ? handleTogglePin : undefined}
-          pinBusyId={pinBusyId}
-        />
+        <CollectionItemsGrid section={section} items={orderedItems} headingLevel="h2" />
       )}
     </section>
   );

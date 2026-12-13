@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowDownRight, ArrowUpRight, Pin } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { AboutStats } from "@/components/AboutStats";
 import { AboutText } from "@/components/AboutText";
@@ -19,7 +19,6 @@ import {
   type SectionKey,
 } from "@/lib/portfolio";
 import { useCollection } from "@/lib/use-collection";
-import { useOwner } from "@/lib/use-owner";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -50,16 +49,9 @@ const SECTION_NUMBERS: Record<SectionKey, string> = {
   blog: "06",
 };
 
-function HomeSection({
-  sectionKey,
-  canEditPins,
-}: {
-  sectionKey: SectionKey;
-  canEditPins: boolean;
-}) {
+function HomeSection({ sectionKey }: { sectionKey: SectionKey }) {
   const s = SECTIONS[sectionKey];
-  const { items, togglePin } = useCollection(sectionKey);
-  const [pinBusyId, setPinBusyId] = useState<string | null>(null);
+  const { items } = useCollection(sectionKey);
   const [activeCategory, setActiveCategory] = useState<ProjectCategoryKey | "all">("all");
   const projectGroups = sectionKey === "projects" ? groupProjectsByCategory(items) : [];
   const activeGroup =
@@ -69,18 +61,7 @@ function HomeSection({
   const topItems = activeGroup
     ? selectHomeSectionItems(activeGroup.items, 3)
     : selectHomeSectionItems(items, 3);
-  const pinnedCount = items.filter((item) => Boolean(item.pinned)).length;
   const sectionCode = SECTION_NUMBERS[sectionKey];
-
-  async function handleTogglePin(id: string) {
-    if (pinBusyId) return;
-    setPinBusyId(id);
-    try {
-      await togglePin(id);
-    } finally {
-      setPinBusyId(null);
-    }
-  }
 
   return (
     <section id={sectionKey} className="scroll-mt-20 border-t border-[#3b3b3b]">
@@ -97,23 +78,12 @@ function HomeSection({
             </h2>
             <p className="mt-3 text-[#aaa99f]">{s.blurb}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            {canEditPins && (
-              <Link
-                to="/owner"
-                className="inline-flex items-center gap-1.5 border border-[#3b3b3b] bg-[#171717] px-3 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#b7ff5a] transition-colors hover:border-[#b7ff5a]"
-              >
-                <Pin className="h-3.5 w-3.5" aria-hidden="true" />
-                {pinnedCount > 0 ? `${pinnedCount} pinned` : "Manage pins"}
-              </Link>
-            )}
-            <Link
-              to={s.path}
-              className="inline-flex items-center gap-1.5 border border-[#b7ff5a] bg-[#080808] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#b7ff5a] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#b7ff5a] hover:text-[#080808] hover:shadow-[3px_3px_0_0_#7418e8]"
-            >
-              Open {s.label} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
+          <Link
+            to={s.path}
+            className="inline-flex items-center gap-1.5 border border-[#b7ff5a] bg-[#080808] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#b7ff5a] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#b7ff5a] hover:text-[#080808] hover:shadow-[3px_3px_0_0_#7418e8]"
+          >
+            Open {s.label} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
         <div className="rule-pixel mt-6 w-20" />
 
@@ -173,8 +143,6 @@ function HomeSection({
           items={topItems}
           headingLevel="h3"
           showEmptyActionPlaceholder={false}
-          onTogglePin={canEditPins ? handleTogglePin : undefined}
-          pinBusyId={pinBusyId}
         />
       </div>
     </section>
@@ -182,8 +150,6 @@ function HomeSection({
 }
 
 function Home() {
-  const { hydrated: ownerHydrated, isOwner } = useOwner();
-  const canEditPins = ownerHydrated && isOwner;
   return (
     <>
       {/* Hero / Identity Billboard */}
@@ -265,7 +231,7 @@ function Home() {
 
       {SECTION_ORDER.map((key) => (
         <div key={key}>
-          <HomeSection sectionKey={key} canEditPins={canEditPins} />
+          <HomeSection sectionKey={key} />
           {key === "skills" && <GridPrinciplesBand />}
         </div>
       ))}
